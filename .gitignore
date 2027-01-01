@@ -1,0 +1,12 @@
+data/
+backups/
+*.db*
+*.sqlite*
+.env*
+!.env.example
+
+# Claude Code 로컬 설정
+.claude/settings.local.json
+
+# Frontend
+node_modules/
