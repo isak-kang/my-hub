@@ -18,6 +18,20 @@ frontend/    React + Vite + TypeScript (아직 없음, 단순하게 유지)
 
 설계와 구현이 어긋나면 코드를 맞추기 전에 사용자에게 알리고 `docs/`부터 고친다.
 
+## 브랜치
+
+| 브랜치 | 용도 | 합치는 곳 |
+|---|---|---|
+| `main` | 실제로 쓰는 안정 버전 | - (`dev`에서만 받는다) |
+| `dev` | 개발 통합 | `main` (사용자가 요청할 때) |
+| `feature/<작업명>` | 작업 하나 (예: `feature/schedule-context`, `feature/design-first-screen`) | `dev` |
+
+- `main`과 `dev`에 직접 커밋하지 않는다. 작업을 시작할 때 `dev`에서 `feature/*`를 만든다: `git switch -c feature/<작업명> dev`
+- 작업명은 kebab-case로, 무엇을 하는지 드러나게 짓는다. 작업 하나에 브랜치 하나.
+- `dev`로 합치기 전에 backend를 건드렸다면 gate가 통과해야 한다. 합칠 때는 `git merge --no-ff`로 작업 단위를 남긴다.
+- `dev` → `main`은 사용자가 요청할 때만 한다.
+- 합친 `feature/*` 브랜치는 지운다.
+
 ## 백엔드 작업 시
 
 - `backend/` 안의 명령은 `backend/`에서 실행한다: `cd backend && uv run ...`

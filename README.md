@@ -15,6 +15,9 @@
 - `backend/`: FastAPI + DDD (FastDDD 템플릿 기반)
 - `frontend/`: React + Vite + TypeScript (예정)
 
+## 브랜치
+`main`(안정) ← `dev`(통합) ← `feature/<작업명>`. 자세한 규칙은 [CLAUDE.md](CLAUDE.md), [결정 0002](docs/decisions/0002-branch-strategy.md).
+
 ## 백엔드 실행
 ```bash
 cd backend
