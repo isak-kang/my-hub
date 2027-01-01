@@ -26,7 +26,7 @@ frontend/    React + Vite + TypeScript (아직 없음, 단순하게 유지)
 | `dev` | 개발 통합 | `feature/*`에서 PR, **squash merge** |
 | `feature/<작업명>` | 작업 하나 (예: `feature/schedule-context`) | 합치면 GitHub이 자동 삭제 |
 
-GitHub ruleset이 강제한다: `main`·`dev`는 PR로만 바뀌고(직접 push·force push·삭제 불가), 필수 체크가 통과해야 합칠 수 있다.
+GitHub 기본 브랜치는 `dev`다. GitHub ruleset이 강제한다: `main`·`dev`는 PR로만 바뀌고(직접 push·force push·삭제 불가), 필수 체크가 통과해야 합칠 수 있다.
 
 ### 기능 작업
 
