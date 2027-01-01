@@ -52,6 +52,8 @@ jobs:
         working-directory: backend
         run: uv sync --locked
       - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json # pnpm version from "packageManager"
       - uses: actions/setup-node@v4
         with:
           node-version-file: frontend/.nvmrc
