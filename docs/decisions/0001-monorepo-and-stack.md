@@ -7,7 +7,7 @@
 
 - 설계 문서, 백엔드, 프론트엔드를 레포 하나에 둔다: `docs/`, `backend/`, `frontend/`.
 - 백엔드는 FastDDD `ddd` 템플릿(FastAPI + DDD, Python 3.11–3.13, uv)으로 만든다. 공통 문서 스킬도 넣었다.
-- 프론트엔드는 React + Vite + TypeScript로 단순하게 시작한다. API 타입은 백엔드 OpenAPI에서 생성한다.
+- 프론트엔드는 React + Vite + TypeScript로 단순하게 시작한다. API 타입은 백엔드 OpenAPI에서 생성한다. 구체적인 구성은 [0004](0004-frontend-skeleton-and-licenses.md).
 - DB는 SQLite로 시작한다.
 - Claude Code는 루트에서 실행하고, 루트 `.claude/settings.json`이 `backend/`의 FastDDD 훅을 부른다.
 

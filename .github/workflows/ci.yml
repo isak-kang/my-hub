@@ -1,5 +1,5 @@
-# Backend CI: the FastDDD gate (structure, lint, imports, agent files, test integrity, tests).
-# Required check for PRs into dev and main (job name "backend gate").
+# CI: backend gate (FastDDD) and frontend check (types, lint, tests, API types, licenses, build).
+# Required checks for PRs into dev and main: "backend gate", "frontend check".
 name: ci
 
 on:
@@ -33,3 +33,33 @@ jobs:
         run: uv sync --locked --extra dev
       - name: Gate (all stages, report every failure)
         run: uv run python -m tools.gate --ci
+
+  frontend-check:
+    name: frontend check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      # API types are generated from the backend code, so the backend environment is needed too.
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Backend environment (for API types)
+        working-directory: backend
+        run: uv sync --locked
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install dependencies (lock file must be up to date)
+        run: pnpm install --frozen-lockfile
+      - name: Check (types, lint, tests, API types up to date, licenses)
+        run: pnpm check
+      - name: Build (with third-party license notices)
+        run: pnpm build

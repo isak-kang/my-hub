@@ -7,7 +7,7 @@
 ```text
 docs/        제품·도메인·API 설계 (여기가 원본)
 backend/     FastAPI + DDD, FastDDD 하네스 (규칙: backend/CLAUDE.md → backend/AGENTS.md)
-frontend/    React + Vite + TypeScript (아직 없음, 단순하게 유지)
+frontend/    React + Vite + TypeScript + shadcn/ui, 모바일 우선 (규칙: frontend/CLAUDE.md, 디자인: frontend/DESIGN.md)
 ```
 
 ## 작업 순서
@@ -61,8 +61,13 @@ GitHub 기본 브랜치는 `dev`다. GitHub ruleset이 강제한다: `main`·`de
 
 ## 프론트엔드 작업 시
 
-- 사용자는 FE에 익숙하지 않다. 라이브러리는 꼭 필요한 것만 쓰고, 추가하기 전에 이유를 설명한다.
+- `frontend/CLAUDE.md`와 `frontend/DESIGN.md`를 따른다. 명령은 `frontend/`에서 실행한다: `cd frontend && pnpm ...`
+- 사용자는 FE에 익숙하지 않다. 라이브러리는 꼭 필요한 것만 쓰고, 추가하기 전에 이유와 라이선스를 설명한다.
 - 구조를 복잡하게 만들지 않는다. 전역 상태 관리 라이브러리는 필요가 확인되기 전에 넣지 않는다.
+- 완료 판정은 `pnpm check`와 `pnpm build` 통과다. CI의 `frontend check`도 같은 것을 돌린다.
+- 백엔드 API를 바꿨으면 `cd frontend && pnpm api:types`로 FE 타입을 다시 만들어 같은 PR에 넣는다.
+- 라이선스: 공개 레포이고 다른 곳에 배포할 수 있다. 외부 코드·글꼴·이미지를 넣을 때는 `frontend/THIRD_PARTY_NOTICES.md`의 규칙을 따른다.
+- 스킬 `shadcn`, `toss-tech-design-v2`는 커밋하지 않는다. 없으면 `cd frontend && pnpm skills:install`.
 
 ## 데이터
 
