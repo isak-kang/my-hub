@@ -13,6 +13,7 @@
   - `dev`: `backend gate`
   - `main`: `backend gate`, `release check`(출처가 `dev`, 아직 없는 버전)
 - GitHub ruleset으로 강제한다: 직접 push·force push·삭제 금지, 브랜치별 허용 merge 방법 제한. `v*` 태그는 삭제·변경 금지.
+- GitHub 기본 브랜치는 `dev`다. PR의 기본 대상과 clone 시 받는 브랜치가 `dev`가 된다. 릴리스 버전은 `v*` 태그로 찾는다.
 - 승인(review approval)은 요구하지 않는다. 혼자 쓰는 레포라 자기 PR을 승인할 수 없다.
 
 ## 이유
