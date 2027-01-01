@@ -1,0 +1,30 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# 스킬 중 skills-lock.json으로 설치하는 것(shadcn, toss-tech-design-v2)은 커밋하지 않아요.
+# `pnpm skills:install`로 고정된 버전을 받아요. 이유는 THIRD_PARTY_NOTICES.md에 있어요.
+.agents/
+.claude/skills/shadcn/
+.claude/skills/toss-tech-design-v2/
