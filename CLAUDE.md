@@ -20,17 +20,34 @@ frontend/    React + Vite + TypeScript (아직 없음, 단순하게 유지)
 
 ## 브랜치
 
-| 브랜치 | 용도 | 합치는 곳 |
+| 브랜치 | 용도 | 합치는 방법 |
 |---|---|---|
-| `main` | 실제로 쓰는 안정 버전 | - (`dev`에서만 받는다) |
-| `dev` | 개발 통합 | `main` (사용자가 요청할 때) |
-| `feature/<작업명>` | 작업 하나 (예: `feature/schedule-context`, `feature/design-first-screen`) | `dev` |
+| `main` | 실제로 쓰는 안정 버전. 합치면 `v<VERSION>` 태그가 자동으로 붙는다 | `dev`에서 PR, **merge commit** |
+| `dev` | 개발 통합 | `feature/*`에서 PR, **squash merge** |
+| `feature/<작업명>` | 작업 하나 (예: `feature/schedule-context`) | 합치면 GitHub이 자동 삭제 |
 
-- `main`과 `dev`에 직접 커밋하지 않는다. 작업을 시작할 때 `dev`에서 `feature/*`를 만든다: `git switch -c feature/<작업명> dev`
-- 작업명은 kebab-case로, 무엇을 하는지 드러나게 짓는다. 작업 하나에 브랜치 하나.
-- `dev`로 합치기 전에 backend를 건드렸다면 gate가 통과해야 한다. 합칠 때는 `git merge --no-ff`로 작업 단위를 남긴다.
-- `dev` → `main`은 사용자가 요청할 때만 한다.
-- 합친 `feature/*` 브랜치는 지운다.
+GitHub ruleset이 강제한다: `main`·`dev`는 PR로만 바뀌고(직접 push·force push·삭제 불가), 필수 체크가 통과해야 합칠 수 있다.
+
+### 기능 작업
+
+1. `git switch dev && git pull` 후 `git switch -c feature/<작업명>`. 작업명은 kebab-case, 작업 하나에 브랜치 하나.
+2. 커밋하고 `git push -u origin feature/<작업명>`, `gh pr create --base dev`.
+   - PR 제목이 `dev`의 squash 커밋 제목이 된다. `feat: ...`, `fix: ...`, `docs: ...`, `chore: ...` 형식으로 쓴다.
+3. 필수 체크 `backend gate`가 통과하면 squash merge: `gh pr merge --squash`. 합치기는 사용자가 요청했을 때만 한다.
+4. 합친 뒤 `git switch dev && git pull`, 로컬 브랜치 삭제 `git branch -D feature/<작업명>`. squash라 `-d`로는 안 지워진다.
+
+### 릴리스 (`dev` → `main`)
+
+사용자가 요청할 때만 한다.
+
+1. `feature/*` 브랜치에서 `VERSION`을 올려(`x.y.z`) `dev`에 합친다.
+2. `gh pr create --base main --head dev`. 필수 체크는 `backend gate`, `release check`(출처가 `dev`인지, 태그가 없는 버전인지).
+3. merge commit으로 합친다: `gh pr merge --merge`. squash하면 `main`과 `dev`의 기록이 갈라진다.
+4. `release` workflow가 `main`에 `v<VERSION>` 태그를 단다.
+
+### 커밋 작성자
+
+이 레포는 공개 레포다. 커밋 작성자는 레포 전용 설정(`isak-kang`, GitHub noreply 주소)만 쓴다. 회사 이메일, 회사 프로젝트 이름, 사내 서버 주소를 파일·커밋 메시지·작성자 어디에도 넣지 않는다.
 
 ## 백엔드 작업 시
 

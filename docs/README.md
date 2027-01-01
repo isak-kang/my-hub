@@ -7,7 +7,7 @@
 | [product.md](product.md) | 누가, 왜, 어떤 화면을 쓰는가 |
 | [domain.md](domain.md) | bounded context 구분과 각 context의 개념 |
 | [api.md](api.md) | API 계약 원칙과 엔드포인트 목록 |
-| [decisions/](decisions/) | 되돌리기 어려운 결정 기록 (번호순): 0001 모노레포·스택, 0002 브랜치 전략 |
+| [decisions/](decisions/) | 되돌리기 어려운 결정 기록 (번호순): 0001 모노레포·스택, 0002 브랜치 전략, 0003 PR 흐름·릴리스 |
 
 ## 규칙
 

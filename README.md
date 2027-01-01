@@ -15,8 +15,10 @@
 - `backend/`: FastAPI + DDD (FastDDD 템플릿 기반)
 - `frontend/`: React + Vite + TypeScript (예정)
 
-## 브랜치
-`main`(안정) ← `dev`(통합) ← `feature/<작업명>`. 자세한 규칙은 [CLAUDE.md](CLAUDE.md), [결정 0002](docs/decisions/0002-branch-strategy.md).
+## 브랜치와 릴리스
+- `feature/<작업명>` → `dev`: PR, squash merge
+- `dev` → `main`: PR, merge commit. 합치면 `VERSION` 파일 값으로 `vX.Y.Z` 태그가 자동으로 붙는다.
+- 자세한 규칙은 [CLAUDE.md](CLAUDE.md), [결정 0003](docs/decisions/0003-pr-workflow-and-release.md).
 
 ## 백엔드 실행
 ```bash
