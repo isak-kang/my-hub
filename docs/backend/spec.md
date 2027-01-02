@@ -18,6 +18,6 @@
 ## 설계할 때 볼 제약
 
 - FastDDD 규칙상 context끼리 import하지 않는다. 첫 화면처럼 여러 context를 모아 보여주는 경우도 BE가 API 하나로 준다([결정 0005](../decisions/0005-fe-be-responsibility.md)). 그 조회 API를 어디에 둘지(별도 조회용 context 등) 정해야 한다.
-- 정기 결제가 실제로 나가면 ledger에 지출로 남는가? 남는다면 두 context를 어떻게 잇는지 정해야 한다.
+- 정기 결제는 납부일에 ledger에 지출로 자동 기록된다(기획서 4장). context끼리 import하지 않으므로, subscription과 ledger를 어떻게 잇는지(예약 작업, 이벤트 등) 정해야 한다. 같은 결제를 두 번 기록하지 않아야 하고, 서버가 꺼져 있던 날도 나중에 따라잡아야 한다.
 - 모든 context의 데이터는 `user_id`로 사용자에게 묶인다. 모든 조회와 변경은 로그인한 사용자의 데이터만 다루고, 이것을 시험으로 확인한다.
 - portfolio는 토스증권의 주문 API를 부르는 코드를 두지 않는다. 사용자별 API 키는 암호화해서 저장한다.
