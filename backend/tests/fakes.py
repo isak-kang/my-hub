@@ -141,9 +141,14 @@ class InMemoryEventRepository(EventRepository):
     async def add(self, event: Event) -> None:
         self.rows[event.id] = copy.deepcopy(event)
 
-    async def update(self, event: Event) -> None:
-        if event.id in self.rows and self.rows[event.id].user_id == event.user_id:
-            self.rows[event.id] = copy.deepcopy(event)
+    async def update(self, event: Event) -> bool:
+        if await self.get(event.user_id, event.id) is None:
+            return False
+        self.rows[event.id] = replace(event, deleted_at=None)
+        return True
+
+    async def set_deleted(self, event: Event) -> None:
+        self.rows[event.id].deleted_at = event.deleted_at
 
     async def get(self, user_id: str, event_id: str) -> Event | None:
         event = await self.get_including_deleted(user_id, event_id)
@@ -174,9 +179,14 @@ class InMemoryTodoRepository(TodoRepository):
     async def add(self, todo: Todo) -> None:
         self.rows[todo.id] = copy.deepcopy(todo)
 
-    async def update(self, todo: Todo) -> None:
-        if todo.id in self.rows and self.rows[todo.id].user_id == todo.user_id:
-            self.rows[todo.id] = copy.deepcopy(todo)
+    async def update(self, todo: Todo) -> bool:
+        if await self.get(todo.user_id, todo.id) is None:
+            return False
+        self.rows[todo.id] = replace(todo, deleted_at=None)
+        return True
+
+    async def set_deleted(self, todo: Todo) -> None:
+        self.rows[todo.id].deleted_at = todo.deleted_at
 
     async def get(self, user_id: str, todo_id: str) -> Todo | None:
         todo = await self.get_including_deleted(user_id, todo_id)

@@ -16,7 +16,12 @@ class EventRepository(ABC):
     async def add(self, event: Event) -> None: ...
 
     @abstractmethod
-    async def update(self, event: Event) -> None: ...
+    async def update(self, event: Event) -> bool:
+        """Saves everything but ``deleted_at``. False, changing nothing, when it was deleted meanwhile."""
+
+    @abstractmethod
+    async def set_deleted(self, event: Event) -> None:
+        """Saves ``deleted_at`` only, so a delete or restore never undoes an edit."""
 
     @abstractmethod
     async def get(self, user_id: str, event_id: str) -> Event | None: ...
@@ -38,7 +43,12 @@ class TodoRepository(ABC):
     async def add(self, todo: Todo) -> None: ...
 
     @abstractmethod
-    async def update(self, todo: Todo) -> None: ...
+    async def update(self, todo: Todo) -> bool:
+        """Saves everything but ``deleted_at``. False, changing nothing, when it was deleted meanwhile."""
+
+    @abstractmethod
+    async def set_deleted(self, todo: Todo) -> None:
+        """Saves ``deleted_at`` only, so a delete or restore never undoes an edit."""
 
     @abstractmethod
     async def get(self, user_id: str, todo_id: str) -> Todo | None: ...
