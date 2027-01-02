@@ -79,7 +79,10 @@ export function TodosPage() {
           action: {
             label: "되돌리기",
             onClick: () =>
-              void reopenTodo(todo.id).then(() => router.invalidate()),
+              void reopenTodo(todo.id).then(
+                () => router.invalidate(),
+                () => toast.error("되돌리지 못했어요. 다시 시도해 주세요")
+              ),
           },
         })
       }
