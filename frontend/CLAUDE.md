@@ -7,6 +7,13 @@
 - 작업을 마치면 `pnpm check`와 `pnpm build`를 통과시키세요.
 - 스킬 `shadcn`, `toss-tech-design-v2`가 `.claude/skills/`에 없으면 `pnpm skills:install`로 받으세요. 커밋하지 않는 파일이에요.
 
+## FE가 하는 일의 범위
+- 계산, 합계, 페이지네이션, 정렬, 필터, 검색, "오늘"·"이번 달" 같은 날짜 판단은 만들지 마세요. 모두 백엔드가 해요(`../docs/decisions/0005-fe-be-responsibility.md`).
+- 필요한 값이 API에 없으면 FE에서 계산하지 말고, 백엔드 API에 필드를 추가하자고 사용자에게 말하세요.
+- FE가 하는 일: localStorage에 화면 설정(테마, 마지막 탭, 입력 중인 값) 저장, 시트·토스트·로딩·빈 화면·에러 같은 화면 상태, 쉼표와 날짜 표기 같은 표시 형식, "필수 입력" 같은 즉시 안내.
+- 로그인 토큰은 localStorage에 두지 않아요. 백엔드가 httpOnly 쿠키로 줘요.
+- `src/features/expenses`의 가짜 서버(`api.ts`)는 예시일 뿐이에요. 그 안의 계산을 따라 하지 마세요.
+
 ## API
 - 백엔드 API는 `src/api/schema.d.ts`의 타입으로만 불러요. 주소와 응답 모양을 추측해서 쓰지 마세요.
 - 백엔드 API가 바뀌면 `pnpm api:types`로 다시 만들고 함께 커밋하세요. 이 파일은 직접 고치지 않아요.
