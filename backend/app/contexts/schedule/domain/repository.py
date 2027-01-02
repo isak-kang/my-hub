@@ -1,19 +1,61 @@
-"""Repository port: the storage operations the use cases need. Implementations live in infrastructure/."""
+"""Repository ports. Every method takes ``user_id`` and always filters by it (NFR-01).
+
+Reads skip soft-deleted rows, except the ``*_including_deleted`` methods used by restore.
+"""
 
 from abc import ABC, abstractmethod
+from datetime import date
 
-from app.contexts.schedule.domain.schedule import Schedule
+from app.contexts.schedule.domain.cursor import DoneKey, OpenKey
+from app.contexts.schedule.domain.event import Event
+from app.contexts.schedule.domain.todo import Todo
 
 
-class ScheduleRepository(ABC):
+class EventRepository(ABC):
     @abstractmethod
-    async def get(self, schedule_id: str) -> Schedule | None:
-        """Return the schedule with this id, or None."""
-
-    @abstractmethod
-    async def save(self, schedule: Schedule) -> None:
-        """Insert or replace the schedule."""
+    async def add(self, event: Event) -> None: ...
 
     @abstractmethod
-    async def list_all(self) -> list[Schedule]:
-        """Return every schedule, oldest first."""
+    async def update(self, event: Event) -> None: ...
+
+    @abstractmethod
+    async def get(self, user_id: str, event_id: str) -> Event | None: ...
+
+    @abstractmethod
+    async def get_including_deleted(self, user_id: str, event_id: str) -> Event | None: ...
+
+    @abstractmethod
+    async def list_between(self, user_id: str, start: date, end: date) -> list[Event]:
+        """Events with ``start <= date <= end``, any order."""
+
+
+class TodoRepository(ABC):
+    @abstractmethod
+    async def add(self, todo: Todo) -> None: ...
+
+    @abstractmethod
+    async def update(self, todo: Todo) -> None: ...
+
+    @abstractmethod
+    async def get(self, user_id: str, todo_id: str) -> Todo | None: ...
+
+    @abstractmethod
+    async def get_including_deleted(self, user_id: str, todo_id: str) -> Todo | None: ...
+
+    @abstractmethod
+    async def list_open(self, user_id: str, after: OpenKey | None, limit: int) -> list[Todo]:
+        """Open todos in ``(due_date ASC NULLS LAST, created_at, id)`` order, strictly after ``after``."""
+
+    @abstractmethod
+    async def list_done(self, user_id: str, after: DoneKey | None, limit: int) -> list[Todo]:
+        """Done todos in ``(completed_at DESC, id DESC)`` order, strictly after ``after``."""
+
+    @abstractmethod
+    async def count_open(self, user_id: str) -> int: ...
+
+    @abstractmethod
+    async def list_open_due_by(self, user_id: str, today: date, limit: int) -> list[Todo]:
+        """Open todos due on or before ``today`` or without a due date, in the open-list order."""
+
+    @abstractmethod
+    async def count_open_due_by(self, user_id: str, today: date) -> int: ...
