@@ -14,3 +14,8 @@ window.matchMedia = vi.fn().mockImplementation((query: string) => ({
 }))
 Element.prototype.setPointerCapture = vi.fn()
 Element.prototype.releasePointerCapture = vi.fn()
+globalThis.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
