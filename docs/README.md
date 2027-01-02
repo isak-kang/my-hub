@@ -2,15 +2,32 @@
 
 제품 차원의 설계 원본. 구현 세부(기능 kickoff, 리팩토링 기록)는 `backend/docs/`에 둔다.
 
-| 문서 | 내용 |
-|---|---|
-| [product.md](product.md) | 누가, 왜, 어떤 화면을 쓰는가 |
-| [domain.md](domain.md) | bounded context 구분과 각 context의 개념 |
-| [api.md](api.md) | API 계약 원칙과 엔드포인트 목록 |
-| [decisions/](decisions/) | 되돌리기 어려운 결정 기록 (번호순): 0001 모노레포·스택, 0002 브랜치 전략, 0003 PR 흐름·릴리스, 0004 FE 뼈대·라이선스, 0005 FE·BE 역할 |
+## 문서
+
+| 문서 | 내용 | 상태 |
+|---|---|---|
+| [01-plan.md](01-plan.md) 기획서 | 목적, 사용자, 기능 범위와 순서, 하지 않는 것 | 작성 중 |
+| `02-requirements.md` 요구사항 정의서 | 기능(`FR-xx`)·비기능(`NFR-xx`) 요구사항, 우선순위 | 예정 |
+| `03-screens.md` 화면정의서 | 화면(`SCR-xx`)별 구성, 동작, 상태, 부르는 API | 예정 |
+| `04-tech-stack.md` 사용 기술 | 스택 요약과 결정 문서 링크 | 예정 |
+| [backend/spec.md](backend/spec.md) | context 구분, 도메인 규칙 | 초안 |
+| [backend/api.md](backend/api.md) | API 원칙과 엔드포인트(`API-xx`) | 초안 |
+| `backend/erd.md` | 테이블과 관계 (Mermaid) | 예정 |
+| `backend/error-codes.md` | 에러 코드, 상황, 사용자 문구 | 예정 |
+| `frontend/spec.md` | 주소, 화면별 부품, localStorage 키, 화면과 API 연결 | 예정 |
+| [decisions/](decisions/) | 되돌리기 어려운 결정 (번호순) | |
+
+결정: 0001 모노레포·스택, 0002 브랜치 전략, 0003 PR 흐름·릴리스, 0004 FE 뼈대·라이선스, 0005 FE·BE 역할, 0006 로그인
+
+## 쓰는 순서
+
+1. **전체 (MVP 범위)**: 기획서 → 요구사항 → 화면정의서 → 사용 기술
+2. **기능마다**: 기능 하나의 BE 명세(spec, api, erd, error-codes)와 FE 명세를 쓰고 → 구현하고 → 다음 기능으로 간다. 모든 명세를 먼저 다 쓰지 않는다.
 
 ## 규칙
 
-- 새 기능은 product → domain → api 순서로 문서를 먼저 고친다.
+- 요구사항(`FR-xx`) → 화면(`SCR-xx`) → API(`API-xx`) → 에러 코드를 ID로 서로 연결한다.
+- API 명세는 구현 전에는 문서가 원본이고, 구현 후에는 백엔드가 내보내는 OpenAPI가 원본이다. 문서에는 설계 이유와 목록만 남긴다.
+- 다이어그램(ERD, 흐름)은 GitHub에서 바로 보이는 Mermaid로 그린다.
 - 결정을 바꿀 때는 기존 결정 문서를 지우지 않고, 새 문서에서 어떤 결정을 대체하는지 적는다.
 - 확정되지 않은 내용은 `> 미정:`으로 표시한다.
