@@ -48,13 +48,13 @@ flowchart LR
 | 글꼴 | Pretendard | OFL-1.1 | 사용 중 | |
 | API 타입 | openapi-typescript | MIT | 사용 중 | BE OpenAPI → `src/api/schema.d.ts` |
 | API 호출 | openapi-fetch | MIT | 제안 | 생성된 타입으로 주소·요청·응답을 검사한다. 쿠키는 `credentials: "include"` |
-| 서버 데이터 상태 | TanStack Query | MIT | 제안 | 불러오는 중·에러·다시 불러오기, 저장 뒤 목록 갱신을 한곳에서 처리 (NFR-09) |
+| 서버 데이터 상태 | TanStack Router `loader` | MIT | 사용 중 | R1은 loader와 `router.invalidate()`로 충분하다. TanStack Query는 대시보드 영역이 여럿이 되는 R2에서 다시 본다 |
 | 검사 | ESLint, Prettier, Vitest, Testing Library | MIT | 사용 중 | 완료 판정은 `pnpm check`, `pnpm build` |
 | 라이선스 | `scripts/licenses.mjs` | - | 사용 중 | 허용 목록 검사, `THIRD_PARTY_LICENSES.txt` 생성 |
 
-- 전역 상태 관리 라이브러리(Redux, Zustand 등)는 넣지 않는다. 서버 데이터는 TanStack Query, 화면 설정은 localStorage로 충분하다.
+- 전역 상태 관리 라이브러리(Redux, Zustand 등)는 넣지 않는다. 서버 데이터는 router loader, 화면 설정은 localStorage로 충분하다.
 
-> 미정: API 호출 두 가지(openapi-fetch, TanStack Query)를 넣을지. R1 FE 명세에서 확정한다.
+> 미정: openapi-fetch를 넣을지. R1 FE 구현을 시작할 때 확정한다.
 
 ## 개발 도구와 운영
 
@@ -81,4 +81,5 @@ flowchart LR
 ## 변경 기록
 
 - 2027-01-02: 처음 작성
+- 2027-01-02: TanStack Query는 R1에서 넣지 않음 (FE 명세)
 - 2027-01-02: DB 접근을 async SQLAlchemy + Alembic으로 채택 (결정 0007)
