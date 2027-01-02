@@ -38,7 +38,12 @@ class TransactionRepository(ABC):
     async def add(self, transaction: Transaction) -> None: ...
 
     @abstractmethod
-    async def update(self, transaction: Transaction) -> None: ...
+    async def update(self, transaction: Transaction) -> bool:
+        """Saves everything but ``deleted_at``. False, changing nothing, when it was deleted meanwhile."""
+
+    @abstractmethod
+    async def set_deleted(self, transaction: Transaction) -> None:
+        """Saves ``deleted_at`` only, so a delete or restore never undoes an edit."""
 
     @abstractmethod
     async def get(self, user_id: str, transaction_id: str) -> Transaction | None: ...

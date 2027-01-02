@@ -41,6 +41,7 @@ def upgrade() -> None:
         sa.Column("billing_day", sa.Integer, nullable=False),
         sa.Column("next_due_date", sa.Date, nullable=True),
         sa.Column("last_recorded_on", sa.Date, nullable=True),
+        sa.Column("last_recorded_cycle", sa.String(16), nullable=True),
         sa.Column("is_paused", sa.Boolean, nullable=False),
         sa.Column("version", sa.Integer, nullable=False),
         sa.Column("created_at", UTC_TIMESTAMP, nullable=False),
@@ -48,6 +49,7 @@ def upgrade() -> None:
         sa.Column("deleted_at", UTC_TIMESTAMP, nullable=True),
         sa.CheckConstraint("amount >= 1", name="ck_subscriptions_amount"),
         sa.CheckConstraint("cycle IN ('monthly', 'yearly')", name="ck_subscriptions_cycle"),
+        sa.CheckConstraint("last_recorded_cycle IN ('monthly', 'yearly')", name="ck_subscriptions_last_recorded_cycle"),
         sa.CheckConstraint("is_paused = (next_due_date IS NULL)", name="ck_subscriptions_paused"),
     )
     op.create_index("ix_subscriptions_user_id", "subscriptions", ["user_id"])

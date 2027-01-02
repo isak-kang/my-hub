@@ -35,7 +35,10 @@ def _transaction(row: Mapping[str, Any]) -> Transaction:
 
 
 def _subscription(row: Mapping[str, Any]) -> Subscription:
-    return Subscription(**{**row, "cycle": Cycle(row["cycle"])})
+    last_cycle = row["last_recorded_cycle"]
+    return Subscription(
+        **{**row, "cycle": Cycle(row["cycle"]), "last_recorded_cycle": Cycle(last_cycle) if last_cycle else None}
+    )
 
 
 class _SqlRepository:
@@ -91,13 +94,22 @@ class SqlTransactionRepository(_SqlRepository, TransactionRepository):
         async with self._engine.begin() as conn:
             await conn.execute(transactions.insert().values(**_values(transactions, transaction)))
 
-    async def update(self, transaction: Transaction) -> None:
+    async def update(self, transaction: Transaction) -> bool:
+        changes = _changes(transactions, transaction)
+        changes.pop("deleted_at")
+        return await self._save(transaction, changes, transactions.c.deleted_at.is_(None))
+
+    async def set_deleted(self, transaction: Transaction) -> None:
+        await self._save(transaction, {"deleted_at": transaction.deleted_at})
+
+    async def _save(self, transaction: Transaction, changes: dict[str, Any], *extra: Any) -> bool:
         async with self._engine.begin() as conn:
-            await conn.execute(
+            result = await conn.execute(
                 transactions.update()
-                .where(transactions.c.id == transaction.id, transactions.c.user_id == transaction.user_id)
-                .values(**_changes(transactions, transaction))
+                .where(transactions.c.id == transaction.id, transactions.c.user_id == transaction.user_id, *extra)
+                .values(**changes)
             )
+        return result.rowcount == 1
 
     async def get(self, user_id: str, transaction_id: str) -> Transaction | None:
         row = await self._one(transactions, user_id, transaction_id, transactions.c.deleted_at.is_(None))

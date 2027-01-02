@@ -35,13 +35,19 @@ from app.shared.auth import CurrentUser
 
 UPCOMING_DAYS = 7
 SAVE_ATTEMPTS = 3
+RECORDING_CHECK = timedelta(minutes=1)
 
 
 @dataclass(frozen=True)
 class Moment:
     now: datetime
     today: date
-    refresh_at: datetime
+    midnight: datetime
+
+    def refresh_at(self, subscriptions: list[Subscription]) -> datetime:
+        """The next midnight, or soon when the job still has something to record today."""
+        waiting = any(s.is_due(self.today) for s in subscriptions)
+        return min(self.midnight, self.now + RECORDING_CHECK) if waiting else self.midnight
 
 
 class LedgerService:
@@ -67,16 +73,24 @@ class LedgerService:
     async def summary(self, user: CurrentUser) -> SummaryDTO:
         m = self._moment(user)
         month = Month.of(m.today)
+        # Before the totals: a record made in between may show early, but is never missed until midnight.
+        subscriptions = await self._subscriptions.list_all(user.user_id)
         total = totals(await self._transactions.list_between(user.user_id, month.first, month.last))
         until = m.today + timedelta(days=UPCOMING_DAYS)
         names = {c.id: c.name for c in await self._user_categories(user)}
         upcoming = [
             self._subscription_dto(s, names, m.today)
-            for s in sort_subscriptions(await self._subscriptions.list_all(user.user_id))
+            for s in sort_subscriptions(subscriptions)
             if s.next_due_date is not None and s.next_due_date <= until
         ]
         return SummaryDTO(
-            m.today, str(month), total.income, total.expense, total.net, upcoming, refresh_at=m.refresh_at
+            m.today,
+            str(month),
+            total.income,
+            total.expense,
+            total.net,
+            upcoming,
+            refresh_at=m.refresh_at(subscriptions),
         )
 
     async def month(self, user: CurrentUser, month: Month | None, category_id: str | None) -> MonthDTO:
@@ -88,6 +102,7 @@ class LedgerService:
         names = {c.id: c.name for c in categories}
         if category_id is not None and category_id not in names:
             raise LedgerError(LedgerErrorCode.CATEGORY_NOT_FOUND)
+        subscriptions = await self._subscriptions.list_all(user.user_id)
         everything = await self._transactions.list_between(user.user_id, shown.first, shown.last)
         total = totals(everything)
         cumulative = cumulative_net(everything) if category_id is None else {}
@@ -110,7 +125,7 @@ class LedgerService:
             category_id=category_id,
             categories=_category_dtos(categories),
             days=[DayDTO(day, day == m.today, cumulative.get(day), items) for day, items in by_day.items()],
-            refresh_at=m.refresh_at,
+            refresh_at=m.refresh_at(subscriptions),
         )
 
     # transactions ----------------------------------------------------------------------------
@@ -139,14 +154,15 @@ class LedgerService:
         transaction = await self._transaction(user, transaction_id)
         category = await self._category(user, data.category_id)
         transaction.edit(_transaction_draft(data), category, self._clock.now())
-        await self._transactions.update(transaction)
+        if not await self._transactions.update(transaction):
+            raise LedgerError(LedgerErrorCode.TRANSACTION_NOT_FOUND)
         return await self._with_names(user, transaction)
 
     async def delete_transaction(self, user: CurrentUser, transaction_id: str) -> DeletedDTO:
         now = self._clock.now()
         transaction = await self._transaction(user, transaction_id)
         transaction.delete(now)
-        await self._transactions.update(transaction)
+        await self._transactions.set_deleted(transaction)
         return DeletedDTO(transaction.id, restorable_until(now))
 
     async def restore_transaction(self, user: CurrentUser, transaction_id: str) -> TransactionDTO:
@@ -155,7 +171,7 @@ class LedgerService:
             raise LedgerError(LedgerErrorCode.TRANSACTION_NOT_FOUND)
         if transaction.deleted_at is not None:
             transaction.restore(self._clock.now())
-            await self._transactions.update(transaction)
+            await self._transactions.set_deleted(transaction)
         return await self._with_names(user, transaction)
 
     async def _transaction(self, user: CurrentUser, transaction_id: str) -> Transaction:
@@ -206,7 +222,7 @@ class LedgerService:
         m = self._moment(user)
         names = {c.id: c.name for c in await self._user_categories(user)}
         found = sort_subscriptions(await self._subscriptions.list_all(user.user_id))
-        return SubscriptionListDTO([self._subscription_dto(s, names, m.today) for s in found], m.refresh_at)
+        return SubscriptionListDTO([self._subscription_dto(s, names, m.today) for s in found], m.refresh_at(found))
 
     async def subscription_defaults(self, user: CurrentUser) -> SubscriptionDefaultsDTO:
         today = self._moment(user).today

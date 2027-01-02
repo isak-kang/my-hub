@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest"
 
 import {
   CATEGORIES,
+  ME,
   event,
   fail,
   loggedInApi,
@@ -298,4 +299,42 @@ it("한 달 달력은 일정 수를 보여 주고, 날짜를 누르면 하루 �
       date: "2027-01-01",
     })
   )
+})
+
+it("같은 브라우저에서 계정을 바꾸면 앞 사용자가 쓰던 값이 보이지 않아요", async () => {
+  let me = ME
+  loggedInApi()
+    .on("GET", "/api/auth/me", () => ok(me))
+    .on("GET", "/api/ledger/transactions/defaults", () => ok(defaults))
+  const first = renderApp("/ledger/new")
+  await userEvent.type(await screen.findByLabelText("메모 (선택)"), "비밀")
+  // 쓰던 사람이 다시 열면 이어서 쓸 수 있어요.
+  await first.invalidate()
+  expect(screen.getByLabelText("메모 (선택)")).toHaveValue("비밀")
+
+  me = { ...ME, id: "other" }
+  await first.invalidate()
+  await waitFor(() =>
+    expect(screen.getByLabelText("메모 (선택)")).toHaveValue("")
+  )
+  expect(localStorage.getItem("myhub.draft.transaction")).toBeNull()
+})
+
+it("돈 영역의 갱신 시각이 더 이르면 그때 다시 불러요", async () => {
+  const soon = new Date(Date.now() + 100).toISOString()
+  const late = new Date(Date.now() + 3_600_000).toISOString()
+  const api = loggedInApi()
+    .on("GET", "/api/schedule/today", () => ok(todayView({ refresh_at: late })))
+    .on("GET", "/api/ledger/summary", () =>
+      ok(
+        api.called("GET", "/api/ledger/summary").length > 1
+          ? moneySummary({ expense: 10900, refresh_at: late })
+          : moneySummary({ refresh_at: soon })
+      )
+    )
+  renderApp("/")
+  await screen.findByText("이번 달 돈")
+  expect(
+    await screen.findByText("10,900원", {}, { timeout: 3000 })
+  ).toBeInTheDocument()
 })

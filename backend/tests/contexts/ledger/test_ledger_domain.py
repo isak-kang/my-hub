@@ -96,6 +96,32 @@ def test_monthly_turned_yearly_is_a_new_payment() -> None:
     assert subscription.next_due_date == date(2027, 1, 10)
 
 
+def test_monthly_turned_yearly_keeps_its_first_date_through_later_changes() -> None:
+    subscription = Subscription.create("u1", _draft(), FOOD, TODAY, NOW)
+    subscription.record_next(NOW)
+    yearly = {"cycle": Cycle.YEARLY, "billing_month": 3}
+    subscription.edit(_draft(**yearly), FOOD, TODAY, NOW)
+    subscription.edit(_draft(**yearly, billing_day=10), FOOD, TODAY, NOW)
+    assert subscription.next_due_date == date(2027, 3, 10)
+
+    subscription.pause(NOW)
+    subscription.resume(TODAY, NOW)
+    assert subscription.next_due_date == date(2027, 3, 10)
+
+    subscription.record_next(NOW)
+    subscription.edit(_draft(**yearly, billing_day=20), FOOD, date(2027, 3, 10), NOW)
+    assert subscription.next_due_date == date(2028, 3, 20)
+
+
+def test_back_to_monthly_does_not_charge_the_same_month_twice() -> None:
+    subscription = Subscription.create("u1", _draft(), FOOD, TODAY, NOW)
+    subscription.record_next(NOW)
+    subscription.edit(_draft(cycle=Cycle.YEARLY, billing_month=3), FOOD, TODAY, NOW)
+    subscription.edit(_draft(billing_day=20), FOOD, TODAY, NOW)
+
+    assert subscription.next_due_date == date(2027, 2, 20)
+
+
 def test_renaming_keeps_the_next_due_date_and_pausing_drops_it() -> None:
     subscription = Subscription.create("u1", _draft(billing_day=20), FOOD, TODAY, NOW)
     subscription.edit(_draft(billing_day=20, name="음악 가족"), FOOD, date(2027, 1, 25), NOW)

@@ -259,9 +259,14 @@ class InMemoryTransactionRepository(TransactionRepository):
     async def add(self, transaction: Transaction) -> None:
         self.rows[transaction.id] = copy.deepcopy(transaction)
 
-    async def update(self, transaction: Transaction) -> None:
-        if transaction.id in self.rows and self.rows[transaction.id].user_id == transaction.user_id:
-            self.rows[transaction.id] = copy.deepcopy(transaction)
+    async def update(self, transaction: Transaction) -> bool:
+        if await self.get(transaction.user_id, transaction.id) is None:
+            return False
+        self.rows[transaction.id] = replace(transaction, deleted_at=None)
+        return True
+
+    async def set_deleted(self, transaction: Transaction) -> None:
+        self.rows[transaction.id].deleted_at = transaction.deleted_at
 
     async def get(self, user_id: str, transaction_id: str) -> Transaction | None:
         found = await self.get_including_deleted(user_id, transaction_id)

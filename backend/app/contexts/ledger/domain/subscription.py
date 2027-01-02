@@ -76,6 +76,8 @@ class Subscription:
     next_due_date: date | None
     """The earliest occurrence not recorded yet. None while paused."""
     last_recorded_on: date | None
+    last_recorded_cycle: Cycle | None
+    """The cycle that occurrence belonged to. Tells a monthly record apart from this year's yearly one."""
     is_paused: bool
     version: int
     """Goes up by one on every save; a save based on an older version is refused."""
@@ -99,6 +101,7 @@ class Subscription:
             billing_day=schedule.billing_day,
             next_due_date=schedule.on_or_after(today),
             last_recorded_on=None,
+            last_recorded_cycle=None,
             is_paused=False,
             version=1,
             created_at=now,
@@ -116,9 +119,7 @@ class Subscription:
         self.cycle, self.billing_month, self.billing_day = schedule.cycle, schedule.billing_month, schedule.billing_day
         self.updated_at = now
         if schedule != previous and not self.is_paused:
-            # A monthly plan turned yearly is a new payment, so this year's date still counts.
-            new_plan = previous.cycle is Cycle.MONTHLY and schedule.cycle is Cycle.YEARLY
-            self.next_due_date = self._next_from(today, skip_recorded_period=not new_plan)
+            self.next_due_date = self._next_from(today)
 
     def pause(self, now: datetime) -> None:
         self.is_paused, self.next_due_date, self.updated_at = True, None, now
@@ -127,7 +128,7 @@ class Subscription:
         """Occurrences that fell inside the pause are not recorded."""
         if self.is_paused:
             self.is_paused, self.updated_at = False, now
-            self.next_due_date = self._next_from(today, skip_recorded_period=True)
+            self.next_due_date = self._next_from(today)
 
     def delete(self, now: datetime) -> None:
         if self.deleted_at is None:
@@ -146,7 +147,8 @@ class Subscription:
         due = self.next_due_date
         if due is None:
             raise ValueError("a paused subscription has nothing to record")
-        self.last_recorded_on, self.next_due_date = due, self.schedule.after(due)
+        self.last_recorded_on, self.last_recorded_cycle = due, self.cycle
+        self.next_due_date = self.schedule.after(due)
         return Transaction(
             id=str(uuid4()),
             user_id=self.user_id,
@@ -161,10 +163,13 @@ class Subscription:
             due_date=due,
         )
 
-    def _next_from(self, today: date, *, skip_recorded_period: bool) -> date:
+    def _next_from(self, today: date) -> date:
+        """The first occurrence from today on, skipping a month or year that is already recorded."""
         schedule, last = self.schedule, self.last_recorded_on
         due = schedule.on_or_after(today if last is None else max(today, last + timedelta(days=1)))
-        if last is not None and skip_recorded_period and schedule.same_period(due, last):
+        # A monthly plan turned yearly is a new payment, so its monthly records do not use up the year.
+        new_plan = self.last_recorded_cycle is Cycle.MONTHLY and self.cycle is Cycle.YEARLY
+        if last is not None and not new_plan and schedule.same_period(due, last):
             due = schedule.after(due)
         return due
 

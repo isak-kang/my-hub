@@ -17,7 +17,7 @@ const route = getRouteApi("/app/")
 /** SCR-02. 보기만 하는 화면이에요. 영역마다 API가 따로라서 하나가 실패해도 나머지는 보여요. */
 export function DashboardPage() {
   const { today, money } = route.useLoaderData()
-  useAutoRefresh(today?.refresh_at ?? money?.refresh_at)
+  useAutoRefresh(today?.refresh_at, money?.refresh_at)
   const date = today?.today ?? money?.today
 
   return (

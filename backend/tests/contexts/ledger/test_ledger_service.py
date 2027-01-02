@@ -237,3 +237,35 @@ async def test_summary_shows_the_next_seven_days(world: World) -> None:
 
     assert [(s.name, s.due_label) for s in summary.upcoming] == [("6일", "내일"), ("12일", "7일 뒤")]
     assert (summary.month, summary.expense, summary.net) == ("2027-01", 10_900, -10_900)
+
+
+async def test_a_late_edit_does_not_bring_back_a_deleted_record(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    data = TransactionInput(Kind.EXPENSE, 100, await world.category(), date(2027, 1, 5), None)
+    record = await world.service.create_transaction(USER, data)
+    save = world.transactions.update
+
+    async def deleted_first(transaction: Transaction) -> bool:
+        await world.service.delete_transaction(USER, transaction.id)
+        return await save(transaction)
+
+    monkeypatch.setattr(world.transactions, "update", deleted_first)
+    with pytest.raises(LedgerError) as error:
+        await world.service.update_transaction(USER, record.id, data)
+    assert error.value.code == LedgerErrorCode.TRANSACTION_NOT_FOUND.value[1]
+    assert (await world.service.summary(USER)).expense == 0
+
+
+async def test_screens_refresh_soon_while_a_record_is_waiting(world: World) -> None:
+    await world.subscribe(6)
+    midnight = world.clock.current = datetime(2027, 1, 5, 15, 0, tzinfo=UTC)
+
+    async def refresh_times() -> set[datetime]:
+        return {
+            (await world.service.summary(USER)).refresh_at,
+            (await world.service.month(USER, None, None)).refresh_at,
+            (await world.service.list_subscriptions(USER)).refresh_at,
+        }
+
+    assert await refresh_times() == {midnight + timedelta(minutes=1)}
+    await world.recorder.run()
+    assert await refresh_times() == {midnight + timedelta(days=1)}

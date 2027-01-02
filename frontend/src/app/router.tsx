@@ -49,6 +49,7 @@ import { safeNextPath } from "@/lib/next-path"
 import {
   getScheduleView,
   getTodosTab,
+  setDraftOwner,
   type ScheduleView,
   type TodosTab,
 } from "@/lib/storage"
@@ -105,7 +106,9 @@ const appRoute = createRoute({
   id: "app",
   beforeLoad: async ({ location }) => {
     try {
-      return { me: await getMe() }
+      const me = await getMe()
+      setDraftOwner(me.id)
+      return { me }
     } catch (error) {
       if (isApiError(error) && error.status === 401) {
         throw redirect({ to: "/login", search: { next: location.href } })
@@ -113,7 +116,10 @@ const appRoute = createRoute({
       throw error
     }
   },
-  component: Outlet,
+  // 다른 탭에서 계정이 바뀌면 열려 있던 입력 화면도 새로 그려요.
+  component: function AppLayout() {
+    return <Outlet key={appRoute.useRouteContext().me.id} />
+  },
 })
 
 // SCR-02 ------------------------------------------------------------------------------------------

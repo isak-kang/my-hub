@@ -90,6 +90,7 @@ erDiagram
     int billing_day
     date next_due_date "nullable, 멈추면 null"
     date last_recorded_on "nullable, 마지막으로 기록한 회차"
+    text last_recorded_cycle "nullable, 그 회차의 주기"
     bool is_paused
     int version "동시에 고치는 것을 막는다"
     datetime created_at

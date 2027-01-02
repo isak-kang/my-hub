@@ -29,6 +29,7 @@ subscriptions = sa.Table(
     sa.Column("billing_day", sa.Integer, nullable=False),
     sa.Column("next_due_date", sa.Date, nullable=True),
     sa.Column("last_recorded_on", sa.Date, nullable=True),
+    sa.Column("last_recorded_cycle", sa.String(16), nullable=True),
     sa.Column("is_paused", sa.Boolean, nullable=False),
     sa.Column("version", sa.Integer, nullable=False),
     sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
