@@ -8,7 +8,7 @@
 |---|---|---|
 | [01-plan.md](01-plan.md) 기획서 | 목적, 사용자, 기능 범위와 순서, 하지 않는 것 | 작성 중 |
 | [02-requirements.md](02-requirements.md) 요구사항 정의서 | 기능(`FR-<영역>-<번호>`)·비기능(`NFR-<번호>`) 요구사항, 릴리스(R1~R4) | 작성 중 |
-| `03-screens.md` 화면정의서 | 화면(`SCR-xx`)별 구성, 동작, 상태, 부르는 API | 예정 |
+| [03-screens.md](03-screens.md) 화면정의서 | 화면(`SCR-xx`)별 구성, 동작, 상태, BE가 주는 값 | R1 작성 중 |
 | `04-tech-stack.md` 사용 기술 | 스택 요약과 결정 문서 링크 | 예정 |
 | [backend/spec.md](backend/spec.md) | context 구분, 도메인 규칙 | 초안 |
 | [backend/api.md](backend/api.md) | API 원칙과 엔드포인트(`API-xx`) | 초안 |
