@@ -1,7 +1,7 @@
 # API 명세
 
 - 최종 수정: 2027-01-02
-- 상태: R1 초안 (identity, schedule)
+- 상태: R1, R2 (identity, schedule, ledger)
 - 근거: [백엔드 명세](spec.md), [화면정의서](../03-screens.md), [에러 코드](error-codes.md)
 
 ## 원칙
@@ -47,6 +47,7 @@
 | API-15 | DELETE | `/api/schedule/events/{event_id}` | O | SCR-04 | FR-SCH-02 |
 | API-16 | POST | `/api/schedule/events/{event_id}/restore` | O | SCR-04 토스트 | FR-SCH-02 |
 | API-17 | GET | `/api/schedule/events/defaults` | O | SCR-04 (만들기) | FR-SCH-01 |
+| API-18 | GET | `/api/schedule/calendar` | O | SCR-03 | FR-SCH-09 |
 | API-20 | GET | `/api/schedule/todos` | O | SCR-05 | FR-SCH-07 |
 | API-21 | POST | `/api/schedule/todos` | O | SCR-06 | FR-SCH-04 |
 | API-22 | GET | `/api/schedule/todos/{todo_id}` | O | SCR-06 | FR-SCH-06 |
@@ -56,6 +57,26 @@
 | API-26 | POST | `/api/schedule/todos/{todo_id}/complete` | O | SCR-05 | FR-SCH-05 |
 | API-27 | POST | `/api/schedule/todos/{todo_id}/reopen` | O | SCR-05 | FR-SCH-05 |
 | API-28 | GET | `/api/schedule/todos/due-options` | O | SCR-06 (만들기) | FR-SCH-04 |
+| API-30 | GET | `/api/ledger/summary` | O | SCR-02 | FR-DASH-03 |
+| API-31 | GET | `/api/ledger/month` | O | SCR-08 | FR-LED-04, 05, 08 |
+| API-32 | GET | `/api/ledger/transactions/defaults` | O | SCR-09 | FR-LED-01 |
+| API-33 | POST | `/api/ledger/transactions` | O | SCR-09 | FR-LED-01 |
+| API-34 | GET | `/api/ledger/transactions/{transaction_id}` | O | SCR-09 | FR-LED-02 |
+| API-35 | PUT | `/api/ledger/transactions/{transaction_id}` | O | SCR-09 | FR-LED-02 |
+| API-36 | DELETE | `/api/ledger/transactions/{transaction_id}` | O | SCR-09 | FR-LED-02 |
+| API-37 | POST | `/api/ledger/transactions/{transaction_id}/restore` | O | SCR-09 토스트 | FR-LED-02 |
+| API-40 | GET | `/api/ledger/categories` | O | SCR-10 | FR-LED-03 |
+| API-41 | POST | `/api/ledger/categories` | O | SCR-10 | FR-LED-03 |
+| API-42 | PUT | `/api/ledger/categories/{category_id}` | O | SCR-10 | FR-LED-03 |
+| API-50 | GET | `/api/ledger/subscriptions` | O | SCR-11 | FR-SUB-07 |
+| API-51 | GET | `/api/ledger/subscriptions/defaults` | O | SCR-12 | FR-SUB-01 |
+| API-52 | POST | `/api/ledger/subscriptions` | O | SCR-12 | FR-SUB-01 |
+| API-53 | GET | `/api/ledger/subscriptions/{subscription_id}` | O | SCR-12 | FR-SUB-02 |
+| API-54 | PUT | `/api/ledger/subscriptions/{subscription_id}` | O | SCR-12 | FR-SUB-02 |
+| API-55 | DELETE | `/api/ledger/subscriptions/{subscription_id}` | O | SCR-12 | FR-SUB-02 |
+| API-56 | POST | `/api/ledger/subscriptions/{subscription_id}/restore` | O | SCR-12 토스트 | FR-SUB-02 |
+| API-57 | POST | `/api/ledger/subscriptions/{subscription_id}/pause` | O | SCR-12 | FR-SUB-02 |
+| API-58 | POST | `/api/ledger/subscriptions/{subscription_id}/resume` | O | SCR-12 | FR-SUB-02 |
 
 ## identity
 
@@ -291,7 +312,30 @@
 
 - SCR-06 만들기 화면의 마감일 칸을 이 순서대로 그린다. FE가 "내일"이 며칠인지 계산하지 않게 하려는 API다. 고치기 화면은 API-22의 `due_options`를 쓴다.
 
+## schedule: 월 달력
+
+### API-18 한 달 달력
+
+- 쿼리: `date` (선택, 그 날이 속한 달. 기본 오늘, 2000~2100년)
+- `weeks`는 월요일부터 7칸씩, 앞뒤 달 날짜로 채운다. 칸은 `date`, `in_month`, `is_today`, `event_count`.
+- `prev_date`, `next_date`는 앞뒤 달의 1일. `new_event_date`는 이번 달이면 오늘, 아니면 그달 1일. `refresh_at`은 다음 자정.
+
+## ledger
+
+응답 필드는 OpenAPI가 원본이다. 여기에는 설계 이유만 적는다.
+
+- 달은 `YYYY-MM`(2000-01~2100-12)으로 주고받는다. 없으면 이번 달.
+- **API-30**: 이번 달 `income`, `expense`, `net`과 7일 안(오늘부터 7일 뒤까지)의 정기 결제. `due_label`("오늘", "내일", "3일 뒤")은 BE가 만든다.
+- **API-31**: SCR-08을 이것 하나로 그린다. `category_id`로 거르면 `days`만 바뀌고 합계는 그달 전체다. 이때 `cumulative_net`은 `null`이다. 한 달 단위라 나눠 받지 않는다.
+- **API-32, 34, 51, 53**: 고를 분류 목록을 함께 준다. FE가 API를 조합하지 않는다.
+- **API-33, 35** 본문: `{"kind": "expense", "amount": 12000, "category_id": "...", "date": "2027-01-03", "memo": null}`
+- **API-52, 54** 본문: `{"name": "...", "amount": 17000, "category_id": "...", "cycle": "monthly", "billing_month": null, "billing_day": 25}`
+- 지우기·되돌리기는 API-15, 16과 같다. 시간이 지나면 409 `LEDGER_007`.
+- 멈추기·다시 시작은 여러 번 불러도 결과가 같다.
+
 ## 변경 기록
+
+- 2027-01-03: R2 (API-18, 30~37, 40~42, 50~58)
 
 - 2027-01-02: 원칙
 - 2027-01-02: R1 엔드포인트 (API-01~05, 10~17, 20~28)

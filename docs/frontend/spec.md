@@ -1,7 +1,7 @@
 # 프론트엔드 명세
 
 - 최종 수정: 2027-01-02
-- 상태: R1 초안
+- 상태: R1, R2
 - 근거: [화면정의서](../03-screens.md), [API 명세](../backend/api.md), [에러 코드](../backend/error-codes.md), `frontend/CLAUDE.md`, `frontend/DESIGN.md`
 
 FE는 BE가 준 값을 보여주고 입력을 보낸다. 계산과 판단은 하지 않는다([0005](../decisions/0005-fe-be-responsibility.md)). 이 문서는 화면마다 어느 주소에서 무엇을 부르고, 브라우저에 무엇을 남기는지 정한다.
@@ -21,11 +21,12 @@ src/
     dashboard/            SCR-02
     schedule/             SCR-03, SCR-04
     todos/                SCR-05, SCR-06
+    ledger/               SCR-08 ~ SCR-12, 대시보드 돈 영역의 API
 ```
 
 - 템플릿의 예시 기능 `features/expenses`, `features/preview`는 R1 구현을 시작할 때 지운다.
 - 데이터는 TanStack Router의 `loader`에서 부른다. 저장·삭제 뒤에는 `router.invalidate()`로 다시 부른다.
-- TanStack Query는 R1에서 넣지 않는다. 대시보드 영역이 둘 이상이 되어 영역마다 따로 불러와야 할 때(R2) 다시 정한다([0008](../decisions/0008-dashboard-area-apis.md)).
+- TanStack Query는 넣지 않는다. 대시보드의 두 영역은 loader에서 동시에 부르고 실패를 영역마다 따로 잡는다([0008](../decisions/0008-dashboard-area-apis.md)).
 
 > 미정: API 호출에 openapi-fetch(MIT)를 쓸지. 생성된 타입을 주소·요청·응답에 그대로 연결해 주는 작은 라이브러리다. 쓰지 않으면 같은 일을 하는 `fetch` 감싸기 함수를 직접 만든다. 이 문서는 쓴다고 보고 적었다.
 
@@ -43,19 +44,26 @@ src/
 | 주소 | 화면 | 로그인 | loader가 부르는 API |
 |---|---|---|---|
 | `/login?next=&error=` | SCR-01 | X | API-03(이미 로그인했는지), `error`가 있으면 API-05 |
-| `/` | SCR-02 | O | API-10 |
-| `/schedule?date=&view=` | SCR-03 | O | API-11 |
+| `/` | SCR-02 | O | API-10, API-30 |
+| `/schedule?date=&view=` | SCR-03 | O | API-11, `view=month`면 API-18 |
 | `/schedule/new?date=` | SCR-04 | O | API-17 (`date`는 있으면 넘김) |
 | `/schedule/$eventId` | SCR-04 | O | API-13 |
 | `/todos?tab=` | SCR-05 | O | API-20 |
 | `/todos/new` | SCR-06 | O | API-28 |
 | `/todos/$todoId` | SCR-06 | O | API-22 (선택지 `due_options` 포함) |
 | `/me` | SCR-07 | O | API-03 |
+| `/ledger?month=&category=` | SCR-08 | O | API-31 |
+| `/ledger/new?month=` | SCR-09 | O | API-32 |
+| `/ledger/$transactionId` | SCR-09 | O | API-34 |
+| `/ledger/categories` | SCR-10 | O | API-40 |
+| `/ledger/subscriptions` | SCR-11 | O | API-50 |
+| `/ledger/subscriptions/new` | SCR-12 | O | API-51 |
+| `/ledger/subscriptions/$subscriptionId` | SCR-12 | O | API-53 |
 
 - 로그인이 필요한 주소는 공통 부모 route의 `beforeLoad`에서 API-03을 한 번 부른다. 결과(내 정보)는 router context에 두고 하위 화면이 쓴다. 401이면 `/login?next=...`로 보낸다.
 - `/login`에서 이미 로그인돼 있으면(API-03 성공) `next` 또는 `/`로 보낸다.
-- `next` 검사: BE와 같은 규칙이다. 앱 주소(`/`, `/schedule`, `/todos`, `/me`와 그 아래)로 시작하는 경로만 쓰고, `\`, 제어 문자, `//`로 시작, `:`가 있으면 `/`로 바꾼다. 이동은 `window.location`이 아니라 router로 한다. 로그인 링크에 붙일 때는 URL 인코딩한다.
-- 탭 바는 `/`, `/schedule`, `/todos`, `/me`에만 보인다. 만들기·고치기 화면에서는 숨긴다.
+- `next` 검사: BE와 같은 규칙이다. 앱 주소(`/`, `/schedule`, `/todos`, `/ledger`, `/me`와 그 아래)로 시작하는 경로만 쓰고, `\`, 제어 문자, `//`로 시작, `:`가 있으면 `/`로 바꾼다. 이동은 `window.location`이 아니라 router로 한다. 로그인 링크에 붙일 때는 URL 인코딩한다.
+- 탭 바는 `/`, `/schedule`, `/todos`, `/ledger`, `/me`에만 보인다. 만들기·고치기 화면에서는 숨긴다.
 - `view`, `tab`, `date`는 주소에 남겨 뒤로 가기와 새로고침에 유지한다. `view`, `tab`이 주소에 없으면 localStorage의 마지막 값, 그것도 없으면 기본값(`day`, `open`)을 쓴다. `date`가 없으면 빼고 부른다(BE가 오늘로).
 
 ## 4. 브라우저에 남기는 값 (localStorage)
@@ -63,12 +71,15 @@ src/
 | 키 | 값 | 쓰는 화면 | 지우는 때 |
 |---|---|---|---|
 | `theme` | `system`, `light`, `dark` | SCR-07, 모든 화면 | 없음 (템플릿 `ThemeProvider`의 키 그대로) |
-| `myhub.schedule.view` | `day`, `week` | SCR-03 | 없음 |
+| `myhub.schedule.view` | `day`, `week`, `month` | SCR-03 | 없음 |
 | `myhub.todos.tab` | `open`, `done` | SCR-05 | 없음 |
 | `myhub.draft.event` | 작성 중인 일정 JSON (`{id 또는 "new", 입력값}`) | SCR-04 | 저장 성공, "저장하지 않고 나가기" |
 | `myhub.draft.todo` | 작성 중인 할 일 JSON | SCR-06 | 같음 |
+| `myhub.draft.transaction` | 작성 중인 기록 JSON | SCR-09 | 같음 |
+| `myhub.draft.subscription` | 작성 중인 정기 결제 JSON | SCR-12 | 같음 |
 
 - 키 이름과 읽기·쓰기는 `lib/storage.ts` 한곳에 둔다. 값이 망가져 있으면 버리고 기본값을 쓴다.
+- 작성 중인 값에는 사용자 id(`owner`)를 함께 둔다. 로그인을 확인할 때 다른 사용자의 값은 지운다(NFR-01).
 - 로그인 정보, 사용자 데이터 목록은 localStorage에 두지 않는다.
 - 작성 중인 값은 그 화면을 다시 열었을 때만 채운다. 다른 일정의 고치기 화면에는 쓰지 않는다(`id`가 다르면 버린다).
 
@@ -84,6 +95,8 @@ BE는 `2027-01-02`, `10:00` 같은 값을 준다. FE는 모양만 바꾼다(`Int
 | 기간 | "12월 28일 – 1월 3일" | SCR-03 한 주 보기 |
 | 시각 | "10:00" (그대로) | 일정 목록 |
 | 시각 범위 | "10:00 – 11:00", 종일이면 "종일" | SCR-03 목록 |
+| 금액 | "482,300원", 잔액 변화는 "+120,000원" | SCR-02, 08, 11 |
+| 달 | "2027년 1월" | SCR-08, SCR-03 한 달 보기 |
 | 종일 | "종일" | 시간 칸 |
 | 끝 시각 `24:00` | "24:00" (그대로) | 일정 목록 |
 
@@ -110,7 +123,7 @@ BE는 `2027-01-02`, `10:00` 같은 값을 준다. FE는 모양만 바꾼다(`Int
 - 할 일 영역 제목은 "오늘까지 할 일 {todo_count}개"다. 할 일 화면의 "남은 할 일"과 다른 수다.
 - 영역을 누르면 `/schedule`(오늘), `/todos`로 간다.
 - 다시 부르기: 앱으로 돌아왔을 때(`visibilitychange`)와 `refresh_at`에. 그래야 "진행 중"과 오늘이 맞는다.
-- 실패하면 영역 안에 에러 상태와 다시 시도. R1은 영역이 하나라 화면 전체의 에러와 같다.
+- 실패하면 그 영역에만 에러와 다시 시도를 보여준다(FR-DASH-07). 제목 날짜는 오늘 영역이 실패하면 돈 영역의 `today`를 쓴다.
 - 빈 화면: `events`가 비면 "오늘은 일정이 없어요", `todos`가 비면 "남은 할 일이 없어요".
 
 ### SCR-03 일정 (`features/schedule`)
@@ -170,6 +183,23 @@ BE는 `2027-01-02`, `10:00` 같은 값을 준다. FE는 모양만 바꾼다(`Int
 - 오픈소스 라이선스: 배포된 `/THIRD_PARTY_LICENSES.txt`를 새 탭으로 연다.
 - 로그아웃: 확인 시트 → API-04 → `/login`.
 
+### SCR-08 ~ SCR-12 가계부 (`features/ledger`)
+
+- 합계, 비율, 누적, 정렬은 BE 값을 그대로 쓴다. 비율 막대의 너비는 `percent`다.
+- 금액 입력칸은 숫자만 남기고 쉼표를 붙여 보여준다. 보낼 때는 정수다.
+- 분류 추가·이름 고치기는 바텀시트에서 한다. 성공하면 목록을 다시 부른다.
+
+| 에러 코드 | 보여줄 칸 |
+|---|---|
+| `LEDGER_002`, `003` | 금액 |
+| `LEDGER_004` | 분류 |
+| `LEDGER_005` | 메모 |
+| `LEDGER_006` | 날짜 |
+| `LEDGER_009`~`011` | 분류 이름 |
+| `LEDGER_013`, `014` | 정기 결제 이름 |
+| `LEDGER_015` | 납부일 |
+| `LEDGER_016` | 납부 월 |
+
 ## 7. 공통 부품
 
 | 부품 | 위치 | 쓰는 화면 |
@@ -201,3 +231,4 @@ BE는 `2027-01-02`, `10:00` 같은 값을 준다. FE는 모양만 바꾼다(`Int
 - 2027-01-02: R1 명세
 - 2027-01-02: 검토 반영 (`next` 검사, 날짜 표기 시간대, API-17, `due_options`, `keep`, 다시 부르기, 목록 새로고침)
 - 2027-01-02: 막힌 계정 안내(`IDENTITY_001`), 막힌 뒤의 401
+- 2027-01-03: R2 (가계부, 정기 결제, 대시보드 돈 영역, 월 달력)

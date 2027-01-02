@@ -1,10 +1,15 @@
 import { beforeEach, expect, it } from "vitest"
 
 import {
+  formatAmountInput,
   formatDateRange,
   formatDateWithWeekday,
+  formatMonth,
   formatMonthDay,
+  formatSignedWon,
   formatTimeRange,
+  formatWon,
+  parseAmountInput,
 } from "./format"
 import { safeNextPath } from "./next-path"
 import {
@@ -55,7 +60,7 @@ it("화면 설정은 망가진 값이면 기본값을 써요", () => {
   expect(getScheduleView()).toBe("day")
   setScheduleView("week")
   expect(getScheduleView()).toBe("week")
-  localStorage.setItem(STORAGE_KEYS.scheduleView, "month")
+  localStorage.setItem(STORAGE_KEYS.scheduleView, "year")
   expect(getScheduleView()).toBe("day")
 })
 
@@ -67,4 +72,17 @@ it("작성 중인 값은 같은 대상에만 되살려요", () => {
   expect(loadDraft(STORAGE_KEYS.todoDraft, "t1")).toBeUndefined()
   clearDraft(STORAGE_KEYS.todoDraft)
   expect(localStorage.getItem(STORAGE_KEYS.todoDraft)).toBeNull()
+})
+
+it("금액은 쉼표와 부호를 붙이고, 입력칸에서는 숫자만 남겨요", () => {
+  expect(formatWon(482300)).toBe("482,300원")
+  expect([120000, -5, 0].map(formatSignedWon)).toEqual([
+    "+120,000원",
+    "−5원",
+    "0원",
+  ])
+  expect(formatAmountInput("12a,000")).toBe("12,000")
+  expect(formatAmountInput("")).toBe("")
+  expect(parseAmountInput("12,000")).toBe(12000)
+  expect(formatMonth("2027-01")).toBe("2027년 1월")
 })

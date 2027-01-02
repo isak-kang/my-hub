@@ -28,6 +28,10 @@ class EventRepository(ABC):
     async def list_between(self, user_id: str, start: date, end: date) -> list[Event]:
         """Events with ``start <= date <= end``, any order."""
 
+    @abstractmethod
+    async def count_by_date(self, user_id: str, start: date, end: date) -> dict[date, int]:
+        """How many events each day has. Days without events may be missing."""
+
 
 class TodoRepository(ABC):
     @abstractmethod

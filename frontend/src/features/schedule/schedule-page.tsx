@@ -1,16 +1,18 @@
-import { getRouteApi, useNavigate } from "@tanstack/react-router"
-import {
-  CalendarPlusIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-} from "lucide-react"
+import { getRouteApi, Link, useNavigate } from "@tanstack/react-router"
+import { CalendarPlusIcon } from "lucide-react"
 
+import type { Schemas } from "@/api/client"
 import { Fab } from "@/components/fab"
+import { PeriodNav } from "@/components/period-nav"
 import { StateView } from "@/components/states"
 import { TabBar } from "@/components/tab-bar"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { formatDateRange, formatDateWithWeekday } from "@/lib/format"
+import {
+  formatDateRange,
+  formatDateWithWeekday,
+  formatMonth,
+} from "@/lib/format"
 import { setScheduleView, type ScheduleView } from "@/lib/storage"
 import { useAutoRefresh } from "@/lib/use-auto-refresh"
 import { cn } from "@/lib/utils"
@@ -19,19 +21,135 @@ import { EventRow } from "./event-row"
 
 const route = getRouteApi("/app/schedule")
 
-/** SCR-03. 기간, 이전·다음 날짜, 묶음은 모두 API-11이 정해요. */
+type Search = { date?: string; view?: ScheduleView }
+
+const VIEW_LABELS = { day: "하루", week: "한 주", month: "한 달" } as const
+
+/** SCR-03. 기간, 이전·다음 날짜, 묶음은 모두 BE(API-11, 한 달은 API-18)가 정해요. */
 export function SchedulePage() {
   const data = route.useLoaderData()
+  return data.view === "month" ? (
+    <MonthView data={data.calendar} />
+  ) : (
+    <ListView data={data.list} />
+  )
+}
+
+/** 보기를 바꿀 때는 BE가 준 기준 날짜(`date`)를 그대로 넘겨요. */
+function ViewTabs({ view, date }: { view: ScheduleView; date: string }) {
+  const navigate = useNavigate()
+  return (
+    <div
+      role="tablist"
+      aria-label="보기"
+      className="grid grid-cols-3 rounded-2xl bg-muted p-1"
+    >
+      {(["day", "week", "month"] as const).map((option) => (
+        <button
+          key={option}
+          role="tab"
+          type="button"
+          aria-selected={view === option}
+          onClick={() => {
+            setScheduleView(option)
+            void navigate({ to: "/schedule", search: { view: option, date } })
+          }}
+          className={cn(
+            "h-11 rounded-xl text-sm font-semibold text-muted-foreground",
+            view === option && "bg-background text-foreground shadow-sm"
+          )}
+        >
+          {VIEW_LABELS[option]}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function MonthView({ data }: { data: Schemas["CalendarResponse"] }) {
+  const navigate = useNavigate()
+  useAutoRefresh(data.refresh_at)
+  const go = (date?: string) =>
+    void navigate({ to: "/schedule", search: { view: "month", date } })
+
+  return (
+    <>
+      <main className="flex flex-1 flex-col pb-6">
+        <div className="px-6 pt-10">
+          <ViewTabs view="month" date={data.new_event_date} />
+          <PeriodNav
+            title={formatMonth(data.start_date)}
+            onPrev={() => go(data.prev_date)}
+            onNext={() => go(data.next_date)}
+          />
+          <div className="flex justify-center pb-2">
+            <Button variant="secondary" onClick={() => go()}>
+              이번 달
+            </Button>
+          </div>
+        </div>
+        <table className="mx-2 table-fixed border-separate border-spacing-y-1">
+          <thead>
+            <tr className="text-sm text-muted-foreground">
+              {["월", "화", "수", "목", "금", "토", "일"].map((day) => (
+                <th key={day} scope="col" className="pb-1 font-medium">
+                  {day}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {data.weeks.map((week) => (
+              <tr key={week[0].date}>
+                {week.map((day) => (
+                  <td key={day.date} className="p-0">
+                    <Link
+                      to="/schedule"
+                      search={{ view: "day", date: day.date }}
+                      aria-current={day.is_today ? "date" : undefined}
+                      aria-label={`${formatDateWithWeekday(day.date)}${day.is_today ? ", 오늘" : ""}, 일정 ${day.event_count}개`}
+                      className="flex h-14 flex-col items-center gap-0.5 rounded-xl pt-1 outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50"
+                    >
+                      <span
+                        className={cn(
+                          "flex size-7 items-center justify-center rounded-full tabular-nums",
+                          !day.in_month && "text-muted-foreground opacity-60",
+                          day.is_today &&
+                            "bg-primary font-bold text-primary-foreground"
+                        )}
+                      >
+                        {Number(day.date.slice(8))}
+                      </span>
+                      {day.event_count > 0 && (
+                        <span className="text-xs font-semibold text-primary">
+                          {day.event_count}개
+                        </span>
+                      )}
+                    </Link>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </main>
+      <Fab
+        to="/schedule/new"
+        search={{ date: data.new_event_date }}
+        label="일정 만들기"
+      />
+      <TabBar />
+    </>
+  )
+}
+
+function ListView({ data }: { data: Schemas["EventsViewResponse"] }) {
   const navigate = useNavigate()
   useAutoRefresh(data.refresh_at)
 
-  const view = data.view as ScheduleView
-  const go = (search: { date?: string; view?: ScheduleView }) =>
+  const view = data.view
+  const go = (search: Search) =>
     void navigate({ to: "/schedule", search: { view, ...search } })
-  const changeView = (next: ScheduleView) => {
-    setScheduleView(next)
-    go({ view: next, date: data.start_date })
-  }
   const openEvent = (eventId: string) =>
     void navigate({ to: "/schedule/$eventId", params: { eventId } })
   const isEmpty = data.days.every((day) => day.events.length === 0)
@@ -40,50 +158,16 @@ export function SchedulePage() {
     <>
       <main className="flex flex-1 flex-col pb-6">
         <div className="px-6 pt-10">
-          <div
-            role="tablist"
-            aria-label="보기"
-            className="grid grid-cols-2 rounded-2xl bg-muted p-1"
-          >
-            {(["day", "week"] as const).map((option) => (
-              <button
-                key={option}
-                role="tab"
-                type="button"
-                aria-selected={view === option}
-                onClick={() => changeView(option)}
-                className={cn(
-                  "h-10 rounded-xl text-sm font-semibold text-muted-foreground",
-                  view === option && "bg-background text-foreground shadow-sm"
-                )}
-              >
-                {option === "day" ? "하루" : "한 주"}
-              </button>
-            ))}
-          </div>
-          <div className="mt-4 flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="이전"
-              onClick={() => go({ date: data.prev_date })}
-            >
-              <ChevronLeftIcon className="size-6" />
-            </Button>
-            <h1 className="flex-1 text-center text-xl font-bold">
-              {view === "day"
+          <ViewTabs view={view} date={data.new_event_date} />
+          <PeriodNav
+            title={
+              view === "day"
                 ? formatDateWithWeekday(data.start_date)
-                : formatDateRange(data.start_date, data.end_date)}
-            </h1>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="다음"
-              onClick={() => go({ date: data.next_date })}
-            >
-              <ChevronRightIcon className="size-6" />
-            </Button>
-          </div>
+                : formatDateRange(data.start_date, data.end_date)
+            }
+            onPrev={() => go({ date: data.prev_date })}
+            onNext={() => go({ date: data.next_date })}
+          />
           <div className="flex justify-center pb-2">
             <Button
               variant="secondary"

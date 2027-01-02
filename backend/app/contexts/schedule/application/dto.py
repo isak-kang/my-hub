@@ -39,6 +39,25 @@ class EventsViewDTO:
 
 
 @dataclass(frozen=True)
+class CalendarDayDTO:
+    date: date
+    in_month: bool
+    is_today: bool
+    event_count: int
+
+
+@dataclass(frozen=True)
+class CalendarDTO:
+    today: date
+    start_date: date
+    prev_date: date
+    next_date: date
+    new_event_date: date
+    refresh_at: datetime
+    weeks: list[list[CalendarDayDTO]]
+
+
+@dataclass(frozen=True)
 class EventDefaultsDTO:
     date: date
     all_day: bool

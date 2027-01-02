@@ -12,9 +12,14 @@ connected. Replace the dependencies a route needs with
 ``tests/fakes.py``).
 """
 
+import os
+
 import pytest
 
 from tests.network_guard import refuse_network
+
+# A developer's .env turns this off for local http; tests check the production default.
+os.environ["SESSION_COOKIE_SECURE"] = "true"
 
 
 @pytest.fixture(autouse=True)

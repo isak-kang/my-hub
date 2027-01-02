@@ -32,8 +32,7 @@ flowchart LR
 | 구글 로그인 | Authlib | BSD-3 | 제안 | OIDC, state, PKCE, ID 토큰 검증 ([결정 0006](decisions/0006-auth-google-oauth-session.md)) |
 | 세션 저장소 | `SessionStore` 포트 + PostgreSQL 구현 | - | 채택 | 나중에 Redis로 바꿀 수 있다 ([결정 0011](decisions/0011-server-session-store-port.md)) |
 | 시간대 | `zoneinfo` + tzdata | 표준 라이브러리, Apache-2.0 | 제안 | 기본 Asia/Seoul (NFR-05) |
-| 파일 가져오기 (R2) | `csv`, openpyxl | 표준 라이브러리, MIT | 제안 | 은행·카드사 엑셀·CSV |
-| 정기 결제 자동 기록 (R2) | lifespan의 주기 작업 (라이브러리 없음) | - | 제안 | 시작할 때 밀린 회차를 기록하고, 이후 주기적으로 확인 (FR-SUB-05) |
+| 정기 결제 자동 기록 (R2) | lifespan의 주기 작업 (라이브러리 없음) | - | 사용 중 | 시작할 때와 10분마다 밀린 회차를 기록 (FR-SUB-05, [결정 0012](decisions/0012-subscription-in-ledger.md)) |
 | 외부 API (R4) | httpx | BSD-3 | 제안 | 토스증권 조회만, 주문 코드 없음 (FR-STK-04) |
 | 비밀 값 암호화 (R4) | cryptography (Fernet) | Apache-2.0/BSD-3 | 제안 | 토스증권 API 키 (NFR-03) |
 
@@ -49,7 +48,7 @@ flowchart LR
 | 글꼴 | Pretendard | OFL-1.1 | 사용 중 | |
 | API 타입 | openapi-typescript | MIT | 사용 중 | BE OpenAPI → `src/api/schema.d.ts` |
 | API 호출 | openapi-fetch | MIT | 제안 | 생성된 타입으로 주소·요청·응답을 검사한다. 쿠키는 `credentials: "same-origin"` |
-| 서버 데이터 상태 | TanStack Router `loader` | MIT | 사용 중 | R1은 loader와 `router.invalidate()`로 충분하다. TanStack Query는 대시보드 영역이 여럿이 되는 R2에서 다시 본다 |
+| 서버 데이터 상태 | TanStack Router `loader` | MIT | 사용 중 | R1은 loader와 `router.invalidate()`로 충분하다. R2의 대시보드도 영역별 에러를 loader에서 따로 잡으면 되어 TanStack Query는 넣지 않는다 |
 | 검사 | ESLint, Prettier, Vitest, Testing Library | MIT | 사용 중 | 완료 판정은 `pnpm check`, `pnpm build` |
 | 라이선스 | `scripts/licenses.mjs` | - | 사용 중 | 허용 목록 검사, `THIRD_PARTY_LICENSES.txt` 생성 |
 
@@ -77,7 +76,7 @@ flowchart LR
 |---|---|
 | JWT, localStorage 토큰 | 서버 세션 + httpOnly 쿠키로 충분하다. 로그아웃·막기가 바로 되고 refresh 로직이 없다 ([결정 0006](decisions/0006-auth-google-oauth-session.md), [0011](decisions/0011-server-session-store-port.md)) |
 | SQLite | 서버 한 대의 파일이라 앱 서버를 늘릴 수 없다 ([결정 0010](decisions/0010-postgresql.md)) |
-| 오픈뱅킹·마이데이터 | 허가받은 기업만 쓸 수 있다. 거래내역 파일 가져오기로 대신한다 |
+| 오픈뱅킹·마이데이터 | 허가받은 기업만 쓸 수 있다. 직접 입력한다 |
 | 구글 캘린더 연동 | 하지 않기로 했다 ([기획서](01-plan.md)) |
 | 토스증권 주문 API | 모의투자가 없어 실제 계좌로 주문된다. 조회만 한다 |
 | 전역 상태 관리 라이브러리 | 필요가 확인되지 않았다 |
