@@ -23,7 +23,7 @@
 | 항목 | 규칙 |
 |---|---|
 | 인증 | 표의 "로그인" 칸이 O면 세션 쿠키(`__Host-myhub_session`)가 필요하다. 없거나 끝났으면 401 `UNAUTHORIZED` |
-| CSRF | POST, PUT, PATCH, DELETE는 `Origin`이 `APP_BASE_URL`과 같아야 한다. 아니면 403 `FORBIDDEN`. 브라우저가 자동으로 붙이므로 FE가 할 일은 없다 |
+| CSRF | 쿠키가 실린 POST, PUT, PATCH, DELETE는 `Origin`이 `APP_BASE_URL`과 같아야 한다. 아니면 403 `FORBIDDEN`. 브라우저가 자동으로 붙이므로 FE가 할 일은 없다 |
 | 본문 형식 | `Content-Type: application/json` |
 | 입력 형식 오류 | 필드 타입·날짜 형식이 틀리면 422 `VALIDATION_ERROR` |
 | 없는 데이터, 남의 데이터 | 모두 404 (context별 코드) |

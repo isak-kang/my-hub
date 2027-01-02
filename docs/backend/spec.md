@@ -29,7 +29,7 @@ context 하나가 `backend/app/contexts/<name>/` 하나가 된다. 레이어 규
 | 요청의 로그인 확인 (`CurrentUser`) | `app/platform/auth/`, 값 객체는 `app/shared/auth.py` | [0009](../decisions/0009-auth-check-in-platform.md) |
 | CSRF 확인 미들웨어 | `app/shared/middleware/` | 0009 |
 | 지금 시각 (`Clock` 포트) | 각 context `domain`의 포트, 구현은 `dependencies.py`에서 주입 | 시험에서 날짜를 고정하기 위해 |
-| 트랜잭션 (`UnitOfWork` 포트) | 각 context `application`의 포트, 구현은 infrastructure, 주입은 `dependencies.py` | application은 platform을 import할 수 없다 |
+| 트랜잭션 | R1은 repository 메서드 하나가 트랜잭션 하나다. 여러 저장을 한 번에 묶어야 하는 기능이 생기면 그때 context `application`에 `UnitOfWork` 포트를 둔다 | R1의 쓰기는 모두 한 테이블씩이고, 로그인은 중간에 실패해도 다시 로그인하면 맞춰진다 |
 | 세션 토큰 해시, 세션 유효 판단 (순수 함수) | `app/shared/auth.py` | identity와 platform이 같은 규칙을 쓰도록 |
 | 세션 저장소 (`SessionStore` 포트) | 포트는 `app/shared/auth.py`, 구현 `SqlSessionStore`는 `app/platform/auth/` | [0011](../decisions/0011-server-session-store-port.md) |
 | 마이그레이션 | `app/platform/persistence/migrations/` | [0007 보완](../decisions/0007-db-access-async-sqlalchemy.md) |
@@ -129,7 +129,8 @@ sequenceDiagram
 0006에서 "로그인 명세에서 정한다"고 한 방식이다.
 
 - 쿠키는 `SameSite=Lax`라서 다른 사이트의 POST에는 실리지 않는다.
-- 추가로 POST, PUT, PATCH, DELETE 요청은 `Origin` 헤더가 `APP_BASE_URL`과 같아야 한다(스킴·호스트·포트가 정확히 같음, 끝의 `/`는 없앤 뒤 비교). 없거나 다르면 403 `FORBIDDEN`.
+- 추가로 쿠키가 실린 `/api`의 POST, PUT, PATCH, DELETE 요청은 `Origin` 헤더가 `APP_BASE_URL`과 같아야 한다(스킴·호스트·포트가 정확히 같음, 끝의 `/`는 없앤 뒤 비교, 대소문자 무시). 없거나 다르면 403 `FORBIDDEN`.
+- 쿠키가 없는 요청은 검사하지 않는다. 로그인 정보가 없어 다른 사이트가 시켜도 얻을 것이 없고, 어차피 로그인 확인에서 401이 된다.
 - GET은 상태를 바꾸지 않는다. 예외인 API-01(로그인 시작), API-02(콜백)는 위의 `myhub_login` 쿠키와 `state`로 막는다.
 - 본문이 있는 요청은 `Content-Type: application/json`만 받는다. HTML 폼은 이 형식으로 보낼 수 없다.
 - 그래서 CSRF 토큰은 두지 않는다. FE가 따로 할 일이 없다.
@@ -220,12 +221,13 @@ sequenceDiagram
 | 막힌 사용자(`blocked`)는 세션을 만들지 않는다, `email_verified=false`는 사용자와 세션을 만들지 않는다, 처음 로그인하면 `active` 사용자가 생긴다 | service |
 | state 불일치·만료, `next`의 바깥 주소 | service, API |
 | 세션 만료(30일 미사용, 90일 최대), 로그아웃 뒤 같은 쿠키로 401, `blocked`로 바꾼 사용자는 다음 요청부터 401이고 세션이 지워진다 | service, API |
-| `SqlSessionStore`가 `SessionStore` 포트의 약속(만들기, 찾기, 갱신, 지우기)을 지킨다. 시험은 PostgreSQL에서 돌린다 | platform |
+| `SessionStore` 포트의 약속(만들기, 찾기, 갱신, 지우기)은 가짜 저장소로 시험한다. gate는 실제 DB를 쓰지 않으므로 `SqlSessionStore`와 SQL repository는 로컬 PostgreSQL에서 손으로 확인한다(`backend/docs/local-db.md`) | platform |
+| 코드의 테이블 정의가 마이그레이션과 같다 (DB 없이 비교) | platform |
 | 다른 브라우저에서 연 콜백(`myhub_login` 쿠키 없음·불일치)은 로그인되지 않는다 | API |
 | `next`에 `//evil.com`, `/\evil.com`, 제어 문자, `https:` → `/` | domain |
 | `due_preset=keep`은 마감일을 바꾸지 않는다, 자정 전후 저장 | service |
 | 커서로 넘기는 중에 끝내기·지우기를 해도 겹치거나 빠지지 않는다 | service |
-| `Origin`이 다른 POST는 403 | API |
+| 쿠키가 실린 POST의 `Origin`이 다르거나 없으면 403 | API |
 | 진행 중 판단, 마감 상태와 문구 (어제·오늘·내일 경계, 시간대 경계: 한국 00:30) | domain |
 | 남은 할 일 정렬, 오늘 요약의 5개 제한과 개수 | domain, service |
 | 지운 지 10분 지난 되돌리기는 409 | service |
@@ -236,3 +238,4 @@ sequenceDiagram
 - 2027-01-02: R1(identity, schedule) 명세
 - 2027-01-02: 검토 반영 (로그인 브라우저 묶기, `next` 검사, 쿠키 수명, 로그아웃, 허용 목록 재확인, `keep`, keyset 커서, `24:00`, `refresh_at`, UnitOfWork)
 - 2027-01-02: PostgreSQL(0010), `SessionStore` 포트(0011), 허용 목록 대신 공개 가입과 `users.status`, 운영 메모
+- 2027-01-02: 구현 반영 (`Origin` 검사는 쿠키가 실린 요청만, R1은 `UnitOfWork` 없음, DB 시험은 gate 밖에서 손으로)
