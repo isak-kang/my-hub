@@ -12,12 +12,31 @@ import { ErrorState, NotFoundState } from "@/components/states"
 import { getLoginError, getMe } from "@/features/auth/api"
 import { LoginPage } from "@/features/auth/login-page"
 import { MePage } from "@/features/auth/me-page"
-import { getToday } from "@/features/dashboard/api"
+import { getDashboard } from "@/features/dashboard/api"
 import {
   DashboardPage,
   DashboardSkeleton,
 } from "@/features/dashboard/dashboard-page"
-import { getEvent, getEventDefaults, getEvents } from "@/features/schedule/api"
+import {
+  getCategories,
+  getMonth,
+  getSubscription,
+  getSubscriptionDefaults,
+  getSubscriptions,
+  getTransaction,
+  getTransactionDefaults,
+} from "@/features/ledger/api"
+import { CategoriesPage } from "@/features/ledger/categories-page"
+import { LedgerPage, LedgerSkeleton } from "@/features/ledger/ledger-page"
+import { SubscriptionFormPage } from "@/features/ledger/subscription-form-page"
+import { SubscriptionsPage } from "@/features/ledger/subscriptions-page"
+import { TransactionFormPage } from "@/features/ledger/transaction-form-page"
+import {
+  getCalendar,
+  getEvent,
+  getEventDefaults,
+  getEvents,
+} from "@/features/schedule/api"
 import { EventFormPage } from "@/features/schedule/event-form-page"
 import {
   SchedulePage,
@@ -38,6 +57,12 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
 function isoDate(value: unknown): string | undefined {
   return typeof value === "string" && ISO_DATE.test(value) ? value : undefined
+}
+
+const ISO_MONTH = /^\d{4}-\d{2}$/
+
+function isoMonth(value: unknown): string | undefined {
+  return typeof value === "string" && ISO_MONTH.test(value) ? value : undefined
 }
 
 const rootRoute = createRootRoute({
@@ -96,7 +121,7 @@ const appRoute = createRoute({
 const dashboardRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/",
-  loader: () => getToday(),
+  loader: () => getDashboard(),
   pendingComponent: DashboardSkeleton,
   component: DashboardPage,
 })
@@ -109,13 +134,18 @@ const scheduleRoute = createRoute({
   validateSearch: (search): { date?: string; view?: ScheduleView } => ({
     date: isoDate(search.date),
     view:
-      search.view === "day" || search.view === "week" ? search.view : undefined,
+      search.view === "day" || search.view === "week" || search.view === "month"
+        ? search.view
+        : undefined,
   }),
   loaderDeps: ({ search }) => ({
     date: search.date,
     view: search.view ?? getScheduleView(),
   }),
-  loader: ({ deps }) => getEvents(deps.date, deps.view),
+  loader: async ({ deps }) =>
+    deps.view === "month"
+      ? { view: deps.view, calendar: await getCalendar(deps.date) }
+      : { view: deps.view, list: await getEvents(deps.date, deps.view) },
   pendingComponent: ScheduleSkeleton,
   component: SchedulePage,
 })
@@ -192,6 +222,91 @@ const editTodoRoute = createRoute({
   },
 })
 
+// SCR-08 ~ SCR-12 ---------------------------------------------------------------------------------
+
+const ledgerRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/ledger",
+  validateSearch: (search): { month?: string; category?: string } => ({
+    month: isoMonth(search.month),
+    category: typeof search.category === "string" ? search.category : undefined,
+  }),
+  loaderDeps: ({ search }) => search,
+  loader: ({ deps }) => getMonth(deps.month, deps.category),
+  pendingComponent: LedgerSkeleton,
+  component: LedgerPage,
+})
+
+const newTransactionRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/ledger/new",
+  validateSearch: (search): { month?: string } => ({
+    month: isoMonth(search.month),
+  }),
+  loaderDeps: ({ search }) => search,
+  loader: async ({ deps }) => ({
+    mode: "new" as const,
+    defaults: await getTransactionDefaults(deps.month),
+  }),
+  component: function NewTransaction() {
+    return <TransactionFormPage {...newTransactionRoute.useLoaderData()} />
+  },
+})
+
+const editTransactionRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/ledger/$transactionId",
+  loader: async ({ params }) => ({
+    mode: "edit" as const,
+    form: await getTransaction(params.transactionId),
+  }),
+  component: function EditTransaction() {
+    const data = editTransactionRoute.useLoaderData()
+    return <TransactionFormPage key={data.form.transaction.id} {...data} />
+  },
+})
+
+const categoriesRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/ledger/categories",
+  loader: () => getCategories(),
+  pendingComponent: LedgerSkeleton,
+  component: CategoriesPage,
+})
+
+const subscriptionsRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/ledger/subscriptions",
+  loader: () => getSubscriptions(),
+  pendingComponent: LedgerSkeleton,
+  component: SubscriptionsPage,
+})
+
+const newSubscriptionRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/ledger/subscriptions/new",
+  loader: async () => ({
+    mode: "new" as const,
+    defaults: await getSubscriptionDefaults(),
+  }),
+  component: function NewSubscription() {
+    return <SubscriptionFormPage {...newSubscriptionRoute.useLoaderData()} />
+  },
+})
+
+const editSubscriptionRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/ledger/subscriptions/$subscriptionId",
+  loader: async ({ params }) => ({
+    mode: "edit" as const,
+    form: await getSubscription(params.subscriptionId),
+  }),
+  component: function EditSubscription() {
+    const data = editSubscriptionRoute.useLoaderData()
+    return <SubscriptionFormPage key={data.form.subscription.id} {...data} />
+  },
+})
+
 // SCR-07 ------------------------------------------------------------------------------------------
 
 const meRoute = createRoute({
@@ -210,6 +325,13 @@ const routeTree = rootRoute.addChildren([
     todosRoute,
     newTodoRoute,
     editTodoRoute,
+    ledgerRoute,
+    newTransactionRoute,
+    editTransactionRoute,
+    categoriesRoute,
+    subscriptionsRoute,
+    newSubscriptionRoute,
+    editSubscriptionRoute,
     meRoute,
   ]),
 ])

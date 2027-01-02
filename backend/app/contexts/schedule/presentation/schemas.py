@@ -7,6 +7,8 @@ from typing import Annotated, Literal, Self
 from pydantic import BaseModel, Field
 
 from app.contexts.schedule.application.dto import (
+    CalendarDayDTO,
+    CalendarDTO,
     DayDTO,
     DeletedDTO,
     EventDefaultsDTO,
@@ -126,6 +128,39 @@ class EventsViewResponse(BaseModel):
             new_event_date=dto.new_event_date,
             refresh_at=dto.refresh_at,
             days=[DayResponse.from_dto(d) for d in dto.days],
+        )
+
+
+class CalendarDayResponse(BaseModel):
+    date: date
+    in_month: bool
+    is_today: bool
+    event_count: int
+
+    @classmethod
+    def from_dto(cls, dto: CalendarDayDTO) -> Self:
+        return cls(date=dto.date, in_month=dto.in_month, is_today=dto.is_today, event_count=dto.event_count)
+
+
+class CalendarResponse(BaseModel):
+    today: date
+    start_date: date
+    prev_date: date
+    next_date: date
+    new_event_date: date
+    refresh_at: datetime
+    weeks: list[list[CalendarDayResponse]]
+
+    @classmethod
+    def from_dto(cls, dto: CalendarDTO) -> Self:
+        return cls(
+            today=dto.today,
+            start_date=dto.start_date,
+            prev_date=dto.prev_date,
+            next_date=dto.next_date,
+            new_event_date=dto.new_event_date,
+            refresh_at=dto.refresh_at,
+            weeks=[[CalendarDayResponse.from_dto(d) for d in week] for week in dto.weeks],
         )
 
 

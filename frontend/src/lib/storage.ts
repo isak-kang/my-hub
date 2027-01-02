@@ -6,9 +6,11 @@ export const STORAGE_KEYS = {
   todosTab: "myhub.todos.tab",
   eventDraft: "myhub.draft.event",
   todoDraft: "myhub.draft.todo",
+  transactionDraft: "myhub.draft.transaction",
+  subscriptionDraft: "myhub.draft.subscription",
 } as const
 
-export type ScheduleView = "day" | "week"
+export type ScheduleView = "day" | "week" | "month"
 export type TodosTab = "open" | "done"
 
 function read(key: string): string | null {
@@ -38,7 +40,7 @@ function readChoice<T extends string>(
 }
 
 export const getScheduleView = () =>
-  readChoice(STORAGE_KEYS.scheduleView, ["day", "week"], "day")
+  readChoice(STORAGE_KEYS.scheduleView, ["day", "week", "month"], "day")
 export const setScheduleView = (view: ScheduleView) =>
   write(STORAGE_KEYS.scheduleView, view)
 export const getTodosTab = () =>

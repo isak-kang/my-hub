@@ -14,6 +14,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 from app.contexts.identity.infrastructure import tables as identity_tables
+from app.contexts.ledger.infrastructure import tables as ledger_tables
 from app.contexts.schedule.infrastructure import tables as schedule_tables
 from app.platform.auth import tables as platform_tables
 
@@ -49,6 +50,9 @@ CODE_TABLES = [
     identity_tables.oauth_states,
     schedule_tables.events,
     schedule_tables.todos,
+    ledger_tables.categories,
+    ledger_tables.subscriptions,
+    ledger_tables.transactions,
     platform_tables.sessions,
 ]
 

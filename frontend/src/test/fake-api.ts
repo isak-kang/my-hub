@@ -162,6 +162,80 @@ export function dayView(
   } satisfies Schemas["EventsViewResponse"]
 }
 
+export const CATEGORIES: Schemas["CategoryResponse"][] = [
+  { id: "c1", kind: "expense", name: "식비" },
+  { id: "c2", kind: "expense", name: "구독" },
+  { id: "c3", kind: "income", name: "급여" },
+]
+
+export function transaction(
+  overrides: Partial<Schemas["TransactionResponse"]> = {}
+): Schemas["TransactionResponse"] {
+  return {
+    id: "x1",
+    kind: "expense",
+    amount: 12000,
+    category_id: "c1",
+    category_name: "식비",
+    date: "2027-01-02",
+    memo: "점심",
+    is_automatic: false,
+    ...overrides,
+  }
+}
+
+export function subscription(
+  overrides: Partial<Schemas["SubscriptionResponse"]> = {}
+): Schemas["SubscriptionResponse"] {
+  return {
+    id: "s1",
+    name: "음악 구독",
+    amount: 10900,
+    category_id: "c2",
+    category_name: "구독",
+    cycle: "monthly",
+    billing_month: null,
+    billing_day: 5,
+    is_paused: false,
+    next_due_date: "2027-01-05",
+    due_label: "3일 뒤",
+    ...overrides,
+  }
+}
+
+export function moneySummary(
+  overrides: Partial<Schemas["LedgerSummaryResponse"]> = {}
+) {
+  return {
+    today: "2027-01-02",
+    month: "2027-01",
+    income: 0,
+    expense: 0,
+    net: 0,
+    upcoming: [],
+    refresh_at: "2027-01-03T00:00:00+09:00",
+    ...overrides,
+  } satisfies Schemas["LedgerSummaryResponse"]
+}
+
+export function monthView(overrides: Partial<Schemas["MonthResponse"]> = {}) {
+  return {
+    month: "2027-01",
+    is_current: true,
+    prev_month: "2026-12",
+    next_month: "2027-02",
+    income: 0,
+    expense: 0,
+    net: 0,
+    category_expenses: [],
+    category_id: null,
+    categories: CATEGORIES,
+    days: [],
+    refresh_at: "2027-01-03T00:00:00+09:00",
+    ...overrides,
+  } satisfies Schemas["MonthResponse"]
+}
+
 /** 로그인된 사용자와 기본 응답을 갖춘 가짜 BE */
 export function loggedInApi() {
   return new FakeApi()
@@ -174,5 +248,8 @@ export function loggedInApi() {
     .on("GET", "/api/schedule/todos/due-options", () =>
       ok({ options: DUE_OPTIONS })
     )
+    .on("GET", "/api/ledger/summary", () => ok(moneySummary()))
+    .on("GET", "/api/ledger/month", () => ok(monthView()))
+    .on("GET", "/api/ledger/categories", () => ok({ categories: CATEGORIES }))
     .install()
 }

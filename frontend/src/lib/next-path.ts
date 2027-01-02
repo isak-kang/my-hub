@@ -1,7 +1,7 @@
 // 로그인 뒤 돌아갈 주소 검사. BE의 safe_next_path와 같은 규칙이에요(BE 명세 3장).
 // 앱 주소만 받고, 앱 밖으로 나갈 수 있는 값은 "/"로 바꿔요.
 
-const APP_PATH_PREFIXES = ["/schedule", "/todos", "/me"]
+const APP_PATH_PREFIXES = ["/schedule", "/todos", "/ledger", "/me"]
 
 export function safeNextPath(raw: string | null | undefined): string {
   if (!raw) return "/"

@@ -1,7 +1,7 @@
 # ERD
 
 - 최종 수정: 2027-01-02
-- 상태: R1 초안 (identity, schedule)
+- 상태: R1, R2 (identity, schedule, ledger)
 - 근거: [백엔드 명세](spec.md), [결정 0007](../decisions/0007-db-access-async-sqlalchemy.md), [결정 0010](../decisions/0010-postgresql.md), [결정 0011](../decisions/0011-server-session-store-port.md)
 
 PostgreSQL([0010](../decisions/0010-postgresql.md)), 테이블 변경은 Alembic 마이그레이션으로만 한다. 마이그레이션은 `app/platform/persistence/migrations/`에 손으로 쓴다([0007 보완](../decisions/0007-db-access-async-sqlalchemy.md)). 테이블마다 주인이 있고, 주인만 쓴다. 주인은 context다. `sessions`만 platform의 세션 저장소 구현이 주인이다([0011](../decisions/0011-server-session-store-port.md)).
@@ -11,6 +11,12 @@ erDiagram
   users ||--o{ sessions : "로그인"
   users ||--o{ events : "가진다"
   users ||--o{ todos : "가진다"
+  users ||--o{ categories : "가진다"
+  users ||--o{ transactions : "가진다"
+  users ||--o{ subscriptions : "가진다"
+  categories ||--o{ transactions : "분류"
+  categories ||--o{ subscriptions : "분류"
+  subscriptions ||--o{ transactions : "자동 기록"
 
   users {
     text id PK "UUID"
@@ -64,6 +70,46 @@ erDiagram
     datetime updated_at
     datetime deleted_at "nullable"
   }
+  categories {
+    text id PK "UUID"
+    text user_id FK
+    text kind "expense | income"
+    text name "user_id, kind, name 유니크"
+    int position "보여주는 순서"
+    datetime created_at
+    datetime updated_at
+  }
+  subscriptions {
+    text id PK "UUID"
+    text user_id FK
+    text category_id FK
+    text name
+    bigint amount
+    text cycle "monthly | yearly"
+    int billing_month "nullable, 매년만"
+    int billing_day
+    date next_due_date "nullable, 멈추면 null"
+    date last_recorded_on "nullable, 마지막으로 기록한 회차"
+    bool is_paused
+    int version "동시에 고치는 것을 막는다"
+    datetime created_at
+    datetime updated_at
+    datetime deleted_at "nullable"
+  }
+  transactions {
+    text id PK "UUID"
+    text user_id FK
+    text category_id FK
+    text kind "expense | income"
+    bigint amount "1 이상"
+    date date
+    text memo "nullable"
+    text subscription_id FK "nullable"
+    date due_date "nullable, 회차. subscription_id와 유니크"
+    datetime created_at
+    datetime updated_at
+    datetime deleted_at "nullable"
+  }
 ```
 
 ## 테이블
@@ -75,6 +121,7 @@ erDiagram
 | `oauth_states` | identity | 없음 | 로그인 중에만 있는 행. 쓰면 바로 지운다 |
 | `events` | schedule | 없음 | |
 | `todos` | schedule | 없음 | |
+| `categories`, `subscriptions`, `transactions` | ledger | 없음 | [0012](../decisions/0012-subscription-in-ledger.md) |
 
 - 기록 시각(`*_at`)은 UTC다. 일정의 `date`, `start_time`, `end_time`은 시간대 없는 값이다([백엔드 명세 2장](spec.md#날짜와-시각-nfr-05)).
 - 외래 키를 건다(PostgreSQL은 항상 검사한다). `sessions.user_id`는 사용자를 지우면 함께 지운다(`ON DELETE CASCADE`). `events`, `todos`도 같다(탈퇴, FR-AUTH-08).
@@ -89,6 +136,9 @@ erDiagram
 | `oauth_states` | `expires_at` | 만료 정리 |
 | `events` | `(user_id, date)` | 하루·한 주 조회, 오늘 요약 |
 | `todos` | `(user_id, completed_at, due_date)` | 남은·끝낸 목록, 오늘 요약 |
+| `categories` | `(user_id, kind, name)` 유니크 | 이름 겹침 방지 |
+| `transactions` | `(user_id, date)`, `(subscription_id, due_date)` 유니크 | 한 달 조회, 회차 중복 방지 |
+| `subscriptions` | `user_id`, `next_due_date` | 목록, 주기 작업 |
 
 - 인덱스는 마이그레이션에만 둔다. 코드는 인덱스 이름을 쓰지 않는다.
 - 테이블 정의는 각 context `infrastructure/tables.py`(`sessions`는 `app/platform/auth/tables.py`)에 있다. 마이그레이션은 context를 import하지 않으므로, `tests/test_migration_schema.py`가 DB 없이 마이그레이션의 `upgrade()`를 기록해 열의 이름·타입·null 여부·기본 키를 비교한다. 어긋나면 gate가 실패한다.
@@ -100,3 +150,4 @@ erDiagram
 - 2027-01-02: `oauth_states.browser_hash`, 마이그레이션 위치
 - 2027-01-02: PostgreSQL(0010), `users.status`, `sessions`의 주인은 `SessionStore` 구현(0011), 허용 목록 없앰
 - 2027-01-02: 구현 반영 (인덱스는 마이그레이션에만, 스키마 비교 시험은 DB 없이)
+- 2027-01-03: R2 테이블 (categories, subscriptions, transactions)

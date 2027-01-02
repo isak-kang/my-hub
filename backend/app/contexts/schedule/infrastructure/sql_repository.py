@@ -71,6 +71,20 @@ class SqlEventRepository(EventRepository):
             rows = (await conn.execute(query)).mappings().all()
         return [_event(row) for row in rows]
 
+    async def count_by_date(self, user_id: str, start: date, end: date) -> dict[date, int]:
+        query = (
+            sa.select(events.c.date, sa.func.count())
+            .where(
+                events.c.user_id == user_id,
+                events.c.deleted_at.is_(None),
+                events.c.date >= start,
+                events.c.date <= end,
+            )
+            .group_by(events.c.date)
+        )
+        async with self._engine.connect() as conn:
+            return {day: count for day, count in (await conn.execute(query)).all()}
+
 
 class SqlTodoRepository(TodoRepository):
     def __init__(self, engine: AsyncEngine) -> None:

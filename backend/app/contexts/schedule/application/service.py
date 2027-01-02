@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 
 from app.contexts.schedule.application.dto import (
+    CalendarDayDTO,
+    CalendarDTO,
     DayDTO,
     DeletedDTO,
     EventDefaultsDTO,
@@ -19,6 +21,8 @@ from app.contexts.schedule.domain.calendar import (
     format_minutes,
     local_now,
     local_to_utc,
+    month_start,
+    next_month_start,
     week_start,
 )
 from app.contexts.schedule.domain.common import restorable_until
@@ -136,6 +140,29 @@ class ScheduleService:
             new_event_date=new_event_date,
             refresh_at=m.refresh_at(todays),
             days=days,
+        )
+
+    async def calendar(self, user: CurrentUser, day: date | None) -> CalendarDTO:
+        """The month containing ``day`` as Monday-to-Sunday weeks, filled up with days of the months around it."""
+        m = self._moment(user)
+        first = month_start(day or m.today)
+        following = next_month_start(first)
+        start = week_start(first)
+        length = (week_start(following - timedelta(days=1)) + timedelta(days=7) - start).days
+        days = [start + timedelta(days=i) for i in range(length)]
+        counts = await self._events.count_by_date(user.user_id, days[0], days[-1])
+        cells = [
+            CalendarDayDTO(date=d, in_month=first <= d < following, is_today=d == m.today, event_count=counts.get(d, 0))
+            for d in days
+        ]
+        return CalendarDTO(
+            today=m.today,
+            start_date=first,
+            prev_date=month_start(first - timedelta(days=1)),
+            next_date=following,
+            new_event_date=m.today if first <= m.today < following else first,
+            refresh_at=m.next_midnight(),
+            weeks=[cells[i : i + 7] for i in range(0, length, 7)],
         )
 
     def event_defaults(self, user: CurrentUser, day: date | None) -> EventDefaultsDTO:
