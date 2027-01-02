@@ -14,5 +14,5 @@
 
 ## 설계할 때 볼 제약
 
-- FastDDD 규칙상 context끼리 import하지 않는다. 첫 화면처럼 여러 context를 모아 보여주는 경우, FE가 API를 각각 부르거나 별도 조회 방식을 정해야 한다.
+- FastDDD 규칙상 context끼리 import하지 않는다. 첫 화면처럼 여러 context를 모아 보여주는 경우도 BE가 API 하나로 준다([결정 0005](decisions/0005-fe-be-responsibility.md)). 그 조회 API를 어디에 둘지(별도 조회용 context 등) 정해야 한다.
 - 정기 결제가 실제로 나가면 ledger에 지출로 남는가? 남는다면 두 context를 어떻게 잇는지 정해야 한다.
