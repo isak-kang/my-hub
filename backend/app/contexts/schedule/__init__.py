@@ -1,0 +1,5 @@
+"""Schedule context.
+
+domain/ holds the rules and ports, application/ the use cases, infrastructure/ the port implementations
+and presentation/ the HTTP layer. dependencies.py plugs implementations into ports.
+"""

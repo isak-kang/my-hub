@@ -90,7 +90,8 @@ erDiagram
 | `events` | `(user_id, date)` | 하루·한 주 조회, 오늘 요약 |
 | `todos` | `(user_id, completed_at, due_date)` | 남은·끝낸 목록, 오늘 요약 |
 
-- 인덱스 정의는 각 context `domain/`에 상수로 두고, 적용은 마이그레이션에서 한다(`backend/agent/rules/architecture.md`). 마이그레이션은 context를 import하지 않으므로, context마다 "도메인 상수·테이블 정의가 마이그레이션 결과와 같다"는 시험을 둔다. `sessions`는 `app/platform/auth/`에 같은 시험을 둔다.
+- 인덱스는 마이그레이션에만 둔다. 코드는 인덱스 이름을 쓰지 않는다.
+- 테이블 정의는 각 context `infrastructure/tables.py`(`sessions`는 `app/platform/auth/tables.py`)에 있다. 마이그레이션은 context를 import하지 않으므로, `tests/test_migration_schema.py`가 DB 없이 마이그레이션의 `upgrade()`를 기록해 열의 이름·타입·null 여부·기본 키를 비교한다. 어긋나면 gate가 실패한다.
 - 지운 행(`deleted_at`이 있음)은 모든 조회에서 뺀다. 행 수가 적어 인덱스에 넣지 않는다.
 
 ## 변경 기록
@@ -98,3 +99,4 @@ erDiagram
 - 2027-01-02: R1 테이블 (users, sessions, oauth_states, events, todos)
 - 2027-01-02: `oauth_states.browser_hash`, 마이그레이션 위치
 - 2027-01-02: PostgreSQL(0010), `users.status`, `sessions`의 주인은 `SessionStore` 구현(0011), 허용 목록 없앰
+- 2027-01-02: 구현 반영 (인덱스는 마이그레이션에만, 스키마 비교 시험은 DB 없이)

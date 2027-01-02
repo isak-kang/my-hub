@@ -147,7 +147,7 @@ agent/                     # 규칙·스킬 원본
 
 ## 환경 변수
 
-`.env.example`을 기준으로 `.env`를 만든다. 변수 설명은 `docs/environment.md`에 있다. 새 설정 영역은 `uv run python -m tools.scaffold config <name>`으로 추가한다.
+`.env.example`을 기준으로 `.env`를 만든다. 변수 설명은 `docs/environment.md`에 있다. 새 설정 영역은 `uv run python -m tools.scaffold config <name>`으로 추가한다. DB와 구글 로그인을 붙여 직접 띄우는 방법은 `docs/local-db.md`에 있다.
 
 ## 개발 문서 경로
 

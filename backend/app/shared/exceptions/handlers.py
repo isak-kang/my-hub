@@ -53,7 +53,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     response = ApiResponse.fail(
         status=HTTP_422_UNPROCESSABLE,
         code=ErrorCode.VALIDATION_ERROR.value,
-        message="Request validation failed.",
+        message="입력한 값을 확인해 주세요.",
     )
     return JSONResponse(
         status_code=HTTP_422_UNPROCESSABLE,
@@ -67,7 +67,7 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
     response = ApiResponse.fail(
         status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         code=ErrorCode.COMMON_INTERNAL_SERVER_ERROR.value,
-        message="Internal server error.",
+        message="잠시 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.",
     )
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

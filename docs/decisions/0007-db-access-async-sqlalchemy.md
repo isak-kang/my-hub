@@ -26,7 +26,7 @@
 
 - gate는 `backend/` 바로 아래에 `app/`, `tests/`, `tools/` 말고 파이썬 폴더를 두지 못하게 한다. 그래서 Alembic의 마이그레이션은 `app/platform/persistence/migrations/`에 둔다. `alembic.ini`는 `backend/` 바로 아래에 둔다(파이썬 파일이 아니다).
 - platform은 context를 import할 수 없으므로, 마이그레이션은 context의 모델을 읽어 자동 생성(autogenerate)하지 않고 테이블 정의를 손으로 쓴다.
-- 대신 context마다 "내 테이블 정의·인덱스 상수가 마이그레이션을 적용한 DB와 같다"는 시험을 둔다. 어긋나면 gate가 실패한다.
+- 대신 "코드의 테이블 정의가 마이그레이션과 같다"는 시험을 둔다. 어긋나면 gate가 실패한다. gate는 실제 DB를 쓰지 않으므로, 시험은 마이그레이션의 `upgrade()`를 기록해 열을 비교한다(2027-01-02 구현 때 정함).
 - SQLite는 WAL 모드와 함께 `busy_timeout`(5초)을 켠다. async로 동시에 쓸 때 "database is locked"를 줄인다.
 
 ## 보완 (2027-01-02): PostgreSQL
