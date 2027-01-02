@@ -17,7 +17,7 @@
 | [frontend/spec.md](frontend/spec.md) | 주소, 화면별 부품, localStorage 키, 화면과 API 연결 | R1 초안 |
 | [decisions/](decisions/) | 되돌리기 어려운 결정 (번호순) | |
 
-결정: 0001 모노레포·스택, 0002 브랜치 전략, 0003 PR 흐름·릴리스, 0004 FE 뼈대·라이선스, 0005 FE·BE 역할, 0006 로그인, 0007 DB 접근(async SQLAlchemy), 0008 대시보드 영역별 API, 0009 로그인 확인 위치
+결정: 0001 모노레포·스택, 0002 브랜치 전략, 0003 PR 흐름·릴리스, 0004 FE 뼈대·라이선스, 0005 FE·BE 역할, 0006 로그인, 0007 DB 접근(async SQLAlchemy), 0008 대시보드 영역별 API, 0009 로그인 확인 위치, 0010 PostgreSQL, 0011 서버 세션과 세션 저장소 포트
 
 ## 쓰는 순서
 

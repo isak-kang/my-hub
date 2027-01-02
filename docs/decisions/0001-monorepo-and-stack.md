@@ -21,3 +21,7 @@
 
 - 명령: `./scripts/create.sh ddd backend --with-shared-skills`
 - `backend/`는 별도 git 저장소로 만들지 않았다(`git init` 생략).
+
+## 보완 (2027-01-02)
+
+- DB는 SQLite 대신 PostgreSQL을 쓴다([0010](0010-postgresql.md)).

@@ -35,7 +35,7 @@
 | ID | 메서드 | 경로 | 로그인 | 화면 | 요구사항 |
 |---|---|---|---|---|---|
 | API-01 | GET | `/api/auth/google/login` | X | SCR-01 | FR-AUTH-01 |
-| API-02 | GET | `/api/auth/google/callback` | X | (구글이 부름) | FR-AUTH-01, 02 |
+| API-02 | GET | `/api/auth/google/callback` | X | (구글이 부름) | FR-AUTH-01, 02, 07 |
 | API-03 | GET | `/api/auth/me` | O | 모든 화면, SCR-07 | FR-AUTH-04, 05 |
 | API-04 | POST | `/api/auth/logout` | 선택 | SCR-07 | FR-AUTH-03 |
 | API-05 | GET | `/api/auth/login-errors/{code}` | X | SCR-01 | FR-AUTH-02 |
@@ -96,7 +96,7 @@
 ### API-05 로그인 실패 문구
 
 - 경로: `code` (API-02가 붙인 값)
-- 성공: `{"code": "IDENTITY_001", "message": "아직 사용할 수 없는 계정이에요. 관리자에게 사용을 요청해 주세요."}`
+- 성공: `{"code": "IDENTITY_001", "message": "이용이 제한된 계정이에요."}`
 - 모르는 코드면 `IDENTITY_002`의 문구를 준다(404가 아니다).
 - 문구를 URL에 직접 넣지 않는 이유: 누군가 만든 주소로 로그인 화면에 가짜 문구를 띄울 수 있다.
 
@@ -296,3 +296,4 @@
 - 2027-01-02: 원칙
 - 2027-01-02: R1 엔드포인트 (API-01~05, 10~17, 20~28)
 - 2027-01-02: 검토 반영 (로그아웃 로그인 선택, API-17, `refresh_at`, `keep`, `due_options`, `24:00`)
+- 2027-01-02: `IDENTITY_001` 문구를 막힌 계정으로, API-02에 공개 가입(FR-AUTH-07)

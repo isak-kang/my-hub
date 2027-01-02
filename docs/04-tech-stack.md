@@ -9,7 +9,7 @@
 ```mermaid
 flowchart LR
   B[브라우저<br>React SPA] -->|/api, 세션 쿠키| A[FastAPI]
-  A --> D[(SQLite)]
+  A --> D[(PostgreSQL)]
   A -->|로그인| G[구글 OIDC]
   A -.->|R4, 읽기 전용| T[토스증권 API]
 ```
@@ -26,10 +26,11 @@ flowchart LR
 | 검증·설정 | Pydantic v2, pydantic-settings | MIT | 사용 중 | 설정은 `app/config/components/` |
 | 구조 | FastDDD ddd 템플릿 | MIT | 사용 중 | context별 domain/application/infrastructure/presentation ([결정 0001](decisions/0001-monorepo-and-stack.md)) |
 | 검사 | ruff, pytest, pytest-cov, import-linter, `tools.gate` | MIT, MIT, MIT, BSD-2, - | 사용 중 | 완료 판정은 gate 종료 코드 0 |
-| DB | SQLite (WAL 모드) | Public Domain | 채택 | 파일 하나, 레포 밖 `data/`에 둔다 |
-| DB 접근 | SQLAlchemy 2.0 (async) + aiosqlite | MIT | 채택 | repository 구현 `Sql{Aggregate}Repository`에서만 쓴다 ([결정 0007](decisions/0007-db-access-async-sqlalchemy.md)) |
+| DB | PostgreSQL | PostgreSQL License | 채택 | 여러 앱 서버가 같이 쓴다. 배포하지 않고 따로 띄우는 서버다 ([결정 0010](decisions/0010-postgresql.md)) |
+| DB 접근 | SQLAlchemy 2.0 (async) + asyncpg | MIT, Apache-2.0 | 채택 | repository 구현 `Sql{Aggregate}Repository`에서만 쓴다 ([결정 0007](decisions/0007-db-access-async-sqlalchemy.md), [0010](decisions/0010-postgresql.md)) |
 | 마이그레이션 | Alembic | MIT | 채택 | 테이블 변경은 마이그레이션 파일로만 한다 ([결정 0007](decisions/0007-db-access-async-sqlalchemy.md)) |
 | 구글 로그인 | Authlib | BSD-3 | 제안 | OIDC, state, PKCE, ID 토큰 검증 ([결정 0006](decisions/0006-auth-google-oauth-session.md)) |
+| 세션 저장소 | `SessionStore` 포트 + PostgreSQL 구현 | - | 채택 | 나중에 Redis로 바꿀 수 있다 ([결정 0011](decisions/0011-server-session-store-port.md)) |
 | 시간대 | `zoneinfo` + tzdata | 표준 라이브러리, Apache-2.0 | 제안 | 기본 Asia/Seoul (NFR-05) |
 | 파일 가져오기 (R2) | `csv`, openpyxl | 표준 라이브러리, MIT | 제안 | 은행·카드사 엑셀·CSV |
 | 정기 결제 자동 기록 (R2) | lifespan의 주기 작업 (라이브러리 없음) | - | 제안 | 시작할 때 밀린 회차를 기록하고, 이후 주기적으로 확인 (FR-SUB-05) |
@@ -63,16 +64,19 @@ flowchart LR
 | 저장소 | GitHub (공개), `dev`·`main` + `feature/*` | 사용 중 | [결정 0002](decisions/0002-branch-strategy.md), [0003](decisions/0003-pr-workflow-and-release.md) |
 | CI | GitHub Actions: `backend gate`, `frontend check`, `release check` | 사용 중 | `main` 병합 시 `v<VERSION>` 태그 |
 | 에이전트 | Claude Code, FastDDD 훅·스킬, shadcn MCP | 사용 중 | 루트 `.claude/settings.json` |
+| 로컬 DB | Docker Compose + 공식 `postgres` 이미지 | 채택 | 개발할 때만 쓴다. 메이저 버전 고정 ([결정 0010](decisions/0010-postgresql.md)) |
+| CI DB | GitHub Actions의 PostgreSQL 서비스 컨테이너 | 채택 | `backend gate` 시험용. R1 구현 PR에서 넣는다 |
 | 배포 | - | 미정 | |
-| 백업 | SQLite 파일 백업 | 미정 | NFR-11, 다른 사람이 쓰기 전 |
+| 백업 | PostgreSQL 백업 (`pg_dump` 또는 관리형 DB의 백업) | 미정 | NFR-11, 다른 사람이 쓰기 전 |
 
-> 미정: 배포 위치(서버와 DB를 어디에 둘지)와 백업 방법. 다른 사람이 쓰기 전에 정한다. SQLite라서 디스크가 유지되는 서버 한 대가 필요하다.
+> 미정: 배포 위치(앱 서버와 PostgreSQL을 어디에 둘지)와 백업 방법. 다른 사람이 쓰기 전에 정한다. 앱 서버는 상태가 없어서 여러 대 띄울 수 있다(NFR-14).
 
 ## 쓰지 않는 것
 
 | 기술 | 이유 |
 |---|---|
-| JWT, localStorage 토큰 | 서버 세션 + httpOnly 쿠키로 충분하다 ([결정 0006](decisions/0006-auth-google-oauth-session.md)) |
+| JWT, localStorage 토큰 | 서버 세션 + httpOnly 쿠키로 충분하다. 로그아웃·막기가 바로 되고 refresh 로직이 없다 ([결정 0006](decisions/0006-auth-google-oauth-session.md), [0011](decisions/0011-server-session-store-port.md)) |
+| SQLite | 서버 한 대의 파일이라 앱 서버를 늘릴 수 없다 ([결정 0010](decisions/0010-postgresql.md)) |
 | 오픈뱅킹·마이데이터 | 허가받은 기업만 쓸 수 있다. 거래내역 파일 가져오기로 대신한다 |
 | 구글 캘린더 연동 | 하지 않기로 했다 ([기획서](01-plan.md)) |
 | 토스증권 주문 API | 모의투자가 없어 실제 계좌로 주문된다. 조회만 한다 |
@@ -83,3 +87,4 @@ flowchart LR
 - 2027-01-02: 처음 작성
 - 2027-01-02: TanStack Query는 R1에서 넣지 않음 (FE 명세)
 - 2027-01-02: DB 접근을 async SQLAlchemy + Alembic으로 채택 (결정 0007)
+- 2027-01-02: SQLite 대신 PostgreSQL + asyncpg, 로컬 Docker Compose, CI DB (결정 0010), 세션 저장소 포트 (결정 0011)

@@ -1,7 +1,7 @@
 # 0007. DB 접근: async SQLAlchemy + Alembic
 
 - 날짜: 2027-01-02
-- 상태: 채택
+- 상태: 채택 (SQLite 부분은 [0010](0010-postgresql.md)이 대체)
 
 ## 결정
 
@@ -28,3 +28,8 @@
 - platform은 context를 import할 수 없으므로, 마이그레이션은 context의 모델을 읽어 자동 생성(autogenerate)하지 않고 테이블 정의를 손으로 쓴다.
 - 대신 context마다 "내 테이블 정의·인덱스 상수가 마이그레이션을 적용한 DB와 같다"는 시험을 둔다. 어긋나면 gate가 실패한다.
 - SQLite는 WAL 모드와 함께 `busy_timeout`(5초)을 켠다. async로 동시에 쓸 때 "database is locked"를 줄인다.
+
+## 보완 (2027-01-02): PostgreSQL
+
+- 이 결정은 [0010](0010-postgresql.md)이 일부 대체한다. DB는 PostgreSQL, 드라이버는 asyncpg다. 위의 SQLite 설정(WAL 모드, `busy_timeout`, 외래 키 켜기)은 쓰지 않는다.
+- async SQLAlchemy, Alembic, 마이그레이션 위치, 손으로 쓰는 마이그레이션과 시험은 그대로다.
