@@ -1,0 +1,240 @@
+import {
+  createRootRoute,
+  createRoute,
+  createRouter,
+  Outlet,
+  redirect,
+  type RouterHistory,
+} from "@tanstack/react-router"
+
+import { isApiError, setUnauthorizedHandler } from "@/api/client"
+import { ErrorState, NotFoundState } from "@/components/states"
+import { getLoginError, getMe } from "@/features/auth/api"
+import { LoginPage } from "@/features/auth/login-page"
+import { MePage } from "@/features/auth/me-page"
+import { getToday } from "@/features/dashboard/api"
+import {
+  DashboardPage,
+  DashboardSkeleton,
+} from "@/features/dashboard/dashboard-page"
+import { getEvent, getEventDefaults, getEvents } from "@/features/schedule/api"
+import { EventFormPage } from "@/features/schedule/event-form-page"
+import {
+  SchedulePage,
+  ScheduleSkeleton,
+} from "@/features/schedule/schedule-page"
+import { getDueOptions, getTodo, listTodos } from "@/features/todos/api"
+import { TodoFormPage } from "@/features/todos/todo-form-page"
+import { TodosPage, TodosSkeleton } from "@/features/todos/todos-page"
+import { safeNextPath } from "@/lib/next-path"
+import {
+  getScheduleView,
+  getTodosTab,
+  type ScheduleView,
+  type TodosTab,
+} from "@/lib/storage"
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
+
+function isoDate(value: unknown): string | undefined {
+  return typeof value === "string" && ISO_DATE.test(value) ? value : undefined
+}
+
+const rootRoute = createRootRoute({
+  component: () => (
+    <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-background">
+      <Outlet />
+    </div>
+  ),
+})
+
+// SCR-01 ------------------------------------------------------------------------------------------
+
+const loginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/login",
+  validateSearch: (search): { next?: string; error?: string } => ({
+    next: typeof search.next === "string" ? search.next : undefined,
+    error: typeof search.error === "string" ? search.error : undefined,
+  }),
+  loaderDeps: ({ search }) => search,
+  loader: async ({ deps }) => {
+    const next = safeNextPath(deps.next)
+    const loggedIn = await getMe().then(
+      () => true,
+      () => false
+    )
+    if (loggedIn) throw redirect({ href: next })
+    const error = deps.error
+      ? await getLoginError(deps.error).catch(() => undefined)
+      : undefined
+    return { next, errorMessage: error?.message }
+  },
+  component: LoginPage,
+})
+
+// 로그인이 필요한 화면의 공통 부모 ------------------------------------------------------------------
+
+const appRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: "app",
+  beforeLoad: async ({ location }) => {
+    try {
+      return { me: await getMe() }
+    } catch (error) {
+      if (isApiError(error) && error.status === 401) {
+        throw redirect({ to: "/login", search: { next: location.href } })
+      }
+      throw error
+    }
+  },
+  component: Outlet,
+})
+
+// SCR-02 ------------------------------------------------------------------------------------------
+
+const dashboardRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/",
+  loader: () => getToday(),
+  pendingComponent: DashboardSkeleton,
+  component: DashboardPage,
+})
+
+// SCR-03, SCR-04 ----------------------------------------------------------------------------------
+
+const scheduleRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/schedule",
+  validateSearch: (search): { date?: string; view?: ScheduleView } => ({
+    date: isoDate(search.date),
+    view:
+      search.view === "day" || search.view === "week" ? search.view : undefined,
+  }),
+  loaderDeps: ({ search }) => ({
+    date: search.date,
+    view: search.view ?? getScheduleView(),
+  }),
+  loader: ({ deps }) => getEvents(deps.date, deps.view),
+  pendingComponent: ScheduleSkeleton,
+  component: SchedulePage,
+})
+
+const newEventRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/schedule/new",
+  validateSearch: (search): { date?: string } => ({
+    date: isoDate(search.date),
+  }),
+  loaderDeps: ({ search }) => ({ date: search.date }),
+  loader: async ({ deps }) => ({
+    mode: "new" as const,
+    defaults: await getEventDefaults(deps.date),
+  }),
+  component: function NewEvent() {
+    return <EventFormPage {...newEventRoute.useLoaderData()} />
+  },
+})
+
+const editEventRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/schedule/$eventId",
+  loader: async ({ params }) => ({
+    mode: "edit" as const,
+    event: await getEvent(params.eventId),
+  }),
+  component: function EditEvent() {
+    const data = editEventRoute.useLoaderData()
+    return <EventFormPage key={data.event.id} {...data} />
+  },
+})
+
+// SCR-05, SCR-06 ----------------------------------------------------------------------------------
+
+const todosRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/todos",
+  validateSearch: (search): { tab?: TodosTab } => ({
+    tab:
+      search.tab === "open" || search.tab === "done" ? search.tab : undefined,
+  }),
+  loaderDeps: ({ search }) => ({ tab: search.tab ?? getTodosTab() }),
+  loader: async ({ deps }) => ({
+    tab: deps.tab,
+    page: await listTodos(deps.tab),
+  }),
+  pendingComponent: TodosSkeleton,
+  component: TodosPage,
+})
+
+const newTodoRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/todos/new",
+  loader: async () => ({
+    mode: "new" as const,
+    options: (await getDueOptions()).options,
+  }),
+  component: function NewTodo() {
+    return <TodoFormPage {...newTodoRoute.useLoaderData()} />
+  },
+})
+
+const editTodoRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/todos/$todoId",
+  loader: async ({ params }) => {
+    const todo = await getTodo(params.todoId)
+    return { mode: "edit" as const, todo, options: todo.due_options }
+  },
+  component: function EditTodo() {
+    const data = editTodoRoute.useLoaderData()
+    return <TodoFormPage key={data.todo.id} {...data} />
+  },
+})
+
+// SCR-07 ------------------------------------------------------------------------------------------
+
+const meRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/me",
+  component: MePage,
+})
+
+const routeTree = rootRoute.addChildren([
+  loginRoute,
+  appRoute.addChildren([
+    dashboardRoute,
+    scheduleRoute,
+    newEventRoute,
+    editEventRoute,
+    todosRoute,
+    newTodoRoute,
+    editTodoRoute,
+    meRoute,
+  ]),
+])
+
+export function createAppRouter(history?: RouterHistory) {
+  const router = createRouter({
+    routeTree,
+    history,
+    defaultPendingMs: 100,
+    defaultPendingMinMs: 300,
+    defaultErrorComponent: ErrorState,
+    defaultNotFoundComponent: NotFoundState,
+    scrollRestoration: true,
+  })
+  // 쓰던 중 세션이 끝나면(401) 지금 주소를 기억해 로그인 화면으로 보내요.
+  setUnauthorizedHandler(() => {
+    const here = router.state.location
+    if (here.pathname === "/login") return
+    void router.navigate({ to: "/login", search: { next: here.href } })
+  })
+  return router
+}
+
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: ReturnType<typeof createAppRouter>
+  }
+}

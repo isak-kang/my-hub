@@ -67,7 +67,7 @@ def test_unhandled_exception_returns_common_server_error() -> None:
     assert response.json() == {
         "status": 500,
         "code": "COMMON_INTERNAL_SERVER_ERROR",
-        "message": "Internal server error.",
+        "message": "잠시 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.",
         "data": None,
     }
 

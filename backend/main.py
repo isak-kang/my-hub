@@ -6,6 +6,7 @@ from app.config.lifespan import lifespan
 from app.config.settings import get_settings
 from app.shared.exceptions.handlers import register_exception_handlers
 from app.shared.logging.logger import get_logger, setup_logging
+from app.shared.middleware.origin_check import OriginCheckMiddleware
 from app.shared.middleware.timing import ProcessTimeMiddleware
 
 logger = get_logger(__name__)
@@ -31,6 +32,7 @@ def create_app() -> FastAPI:
         )
         logger.info("CORS enabled for %s", settings.cors.allow_origins)
 
+    app.add_middleware(OriginCheckMiddleware, allowed_origin=settings.app.app_base_url)
     app.add_middleware(ProcessTimeMiddleware)
     register_exception_handlers(app)
     app.include_router(api_router)

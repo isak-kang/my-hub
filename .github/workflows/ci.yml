@@ -1,0 +1,67 @@
+# CI: backend gate (FastDDD) and frontend check (types, lint, tests, API types, licenses, build).
+# Required checks for PRs into dev and main: "backend gate", "frontend check".
+name: ci
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-gate:
+    name: backend gate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Install dependencies (lock file must be up to date)
+        run: uv sync --locked --extra dev
+      - name: Gate (all stages, report every failure)
+        run: uv run python -m tools.gate --ci
+
+  frontend-check:
+    name: frontend check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      # API types are generated from the backend code, so the backend environment is needed too.
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Backend environment (for API types)
+        working-directory: backend
+        run: uv sync --locked
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json # pnpm version from "packageManager"
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install dependencies (lock file must be up to date)
+        run: pnpm install --frozen-lockfile
+      - name: Check (types, lint, tests, API types up to date, licenses)
+        run: pnpm check
+      - name: Build (with third-party license notices)
+        run: pnpm build

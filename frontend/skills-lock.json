@@ -1,0 +1,21 @@
+{
+  "skills": {
+    "shadcn": {
+      "commit": "8e277dbcc3cb2753c3f0354455338f68443e63f8",
+      "computedHash": "837ecde5b9364a0fd9b8c422c00476e7b3e962d94d6380d6a203d5b6913463ed",
+      "installMode": "copy",
+      "skillPath": "skills/shadcn/SKILL.md",
+      "source": "shadcn-ui/ui",
+      "sourceType": "github"
+    },
+    "toss-tech-design-v2": {
+      "commit": "af3d3dd54eab795b300967d98d64a2a94deeec86",
+      "computedHash": "67d824a3246639b92148fbe6926386e49104a825cbd8cbb768c863d69fcd3158",
+      "installMode": "copy",
+      "skillPath": "SKILL.md",
+      "source": "Ilbie/Toss-Design-Skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
