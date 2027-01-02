@@ -9,7 +9,7 @@
 | [01-plan.md](01-plan.md) 기획서 | 목적, 사용자, 기능 범위와 순서, 하지 않는 것 | 작성 중 |
 | [02-requirements.md](02-requirements.md) 요구사항 정의서 | 기능(`FR-<영역>-<번호>`)·비기능(`NFR-<번호>`) 요구사항, 릴리스(R1~R4) | 작성 중 |
 | [03-screens.md](03-screens.md) 화면정의서 | 화면(`SCR-xx`)별 구성, 동작, 상태, BE가 주는 값 | R1 작성 중 |
-| `04-tech-stack.md` 사용 기술 | 스택 요약과 결정 문서 링크 | 예정 |
+| [04-tech-stack.md](04-tech-stack.md) 사용 기술 | BE·FE·운영 기술, 라이선스, 쓰지 않는 것 | 초안 |
 | [backend/spec.md](backend/spec.md) | context 구분, 도메인 규칙 | 초안 |
 | [backend/api.md](backend/api.md) | API 원칙과 엔드포인트(`API-xx`) | 초안 |
 | `backend/erd.md` | 테이블과 관계 (Mermaid) | 예정 |
@@ -17,7 +17,7 @@
 | `frontend/spec.md` | 주소, 화면별 부품, localStorage 키, 화면과 API 연결 | 예정 |
 | [decisions/](decisions/) | 되돌리기 어려운 결정 (번호순) | |
 
-결정: 0001 모노레포·스택, 0002 브랜치 전략, 0003 PR 흐름·릴리스, 0004 FE 뼈대·라이선스, 0005 FE·BE 역할, 0006 로그인
+결정: 0001 모노레포·스택, 0002 브랜치 전략, 0003 PR 흐름·릴리스, 0004 FE 뼈대·라이선스, 0005 FE·BE 역할, 0006 로그인, 0007 DB 접근(async SQLAlchemy)
 
 ## 쓰는 순서
 
