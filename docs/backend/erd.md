@@ -1,0 +1,100 @@
+# ERD
+
+- 최종 수정: 2027-01-02
+- 상태: R1 초안 (identity, schedule)
+- 근거: [백엔드 명세](spec.md), [결정 0007](../decisions/0007-db-access-async-sqlalchemy.md), [결정 0010](../decisions/0010-postgresql.md), [결정 0011](../decisions/0011-server-session-store-port.md)
+
+PostgreSQL([0010](../decisions/0010-postgresql.md)), 테이블 변경은 Alembic 마이그레이션으로만 한다. 마이그레이션은 `app/platform/persistence/migrations/`에 손으로 쓴다([0007 보완](../decisions/0007-db-access-async-sqlalchemy.md)). 테이블마다 주인이 있고, 주인만 쓴다. 주인은 context다. `sessions`만 platform의 세션 저장소 구현이 주인이다([0011](../decisions/0011-server-session-store-port.md)).
+
+```mermaid
+erDiagram
+  users ||--o{ sessions : "로그인"
+  users ||--o{ events : "가진다"
+  users ||--o{ todos : "가진다"
+
+  users {
+    text id PK "UUID"
+    text google_sub UK "구글 계정 ID"
+    text email
+    text name
+    text picture_url "nullable"
+    text time_zone "기본 Asia/Seoul"
+    text status "active | blocked, 기본 active"
+    datetime created_at
+    datetime last_login_at
+  }
+  sessions {
+    text id PK "UUID"
+    text user_id FK
+    text token_hash UK "SHA-256, 원문은 저장하지 않음"
+    text user_agent "nullable, 기기 목록용(나중)"
+    datetime created_at
+    datetime last_used_at
+    datetime expires_at "만든 뒤 90일"
+  }
+  oauth_states {
+    text state PK
+    text code_verifier "PKCE"
+    text nonce
+    text next_path
+    text browser_hash "myhub_login 쿠키 값의 해시"
+    datetime expires_at "10분"
+  }
+  events {
+    text id PK "UUID"
+    text user_id FK
+    text title
+    date date
+    bool all_day
+    text start_time "HH:MM, nullable"
+    text end_time "HH:MM, nullable"
+    text memo "nullable"
+    datetime created_at
+    datetime updated_at
+    datetime deleted_at "nullable"
+  }
+  todos {
+    text id PK "UUID"
+    text user_id FK
+    text title
+    date due_date "nullable"
+    text memo "nullable"
+    datetime completed_at "nullable"
+    datetime created_at
+    datetime updated_at
+    datetime deleted_at "nullable"
+  }
+```
+
+## 테이블
+
+| 테이블 | 주인 | 다른 곳에서 읽음 | 비고 |
+|---|---|---|---|
+| `users` | identity | platform 세션 확인기 (`id`, `status`, `time_zone`) | [0009](../decisions/0009-auth-check-in-platform.md). `status`는 R1에서 운영자가 DB에서 직접 바꾼다 |
+| `sessions` | `app/platform/auth/`의 `SqlSessionStore` (`SessionStore` 포트 구현) | 없음. identity와 세션 확인기는 포트로만 쓴다 | [0011](../decisions/0011-server-session-store-port.md). 저장소를 Redis로 바꾸면 이 테이블은 없어진다 |
+| `oauth_states` | identity | 없음 | 로그인 중에만 있는 행. 쓰면 바로 지운다 |
+| `events` | schedule | 없음 | |
+| `todos` | schedule | 없음 | |
+
+- 기록 시각(`*_at`)은 UTC다. 일정의 `date`, `start_time`, `end_time`은 시간대 없는 값이다([백엔드 명세 2장](spec.md#날짜와-시각-nfr-05)).
+- 외래 키를 건다(PostgreSQL은 항상 검사한다). `sessions.user_id`는 사용자를 지우면 함께 지운다(`ON DELETE CASCADE`). `events`, `todos`도 같다(탈퇴, FR-AUTH-08).
+- `users.status`는 `active`, `blocked` 두 값만 받는다(CHECK 제약). 가입 제한 목록은 없다(FR-AUTH-07).
+
+## 인덱스
+
+| 테이블 | 인덱스 | 쓰는 곳 |
+|---|---|---|
+| `users` | `google_sub` 유니크 | 로그인 |
+| `sessions` | `token_hash` 유니크, `user_id` | 요청마다 세션 확인, 사용자별 정리 |
+| `oauth_states` | `expires_at` | 만료 정리 |
+| `events` | `(user_id, date)` | 하루·한 주 조회, 오늘 요약 |
+| `todos` | `(user_id, completed_at, due_date)` | 남은·끝낸 목록, 오늘 요약 |
+
+- 인덱스 정의는 각 context `domain/`에 상수로 두고, 적용은 마이그레이션에서 한다(`backend/agent/rules/architecture.md`). 마이그레이션은 context를 import하지 않으므로, context마다 "도메인 상수·테이블 정의가 마이그레이션 결과와 같다"는 시험을 둔다. `sessions`는 `app/platform/auth/`에 같은 시험을 둔다.
+- 지운 행(`deleted_at`이 있음)은 모든 조회에서 뺀다. 행 수가 적어 인덱스에 넣지 않는다.
+
+## 변경 기록
+
+- 2027-01-02: R1 테이블 (users, sessions, oauth_states, events, todos)
+- 2027-01-02: `oauth_states.browser_hash`, 마이그레이션 위치
+- 2027-01-02: PostgreSQL(0010), `users.status`, `sessions`의 주인은 `SessionStore` 구현(0011), 허용 목록 없앰
