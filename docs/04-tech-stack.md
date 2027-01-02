@@ -47,7 +47,7 @@ flowchart LR
 | 시트·토스트·오버레이 | vaul, sonner, overlay-kit | MIT | 사용 중 | |
 | 글꼴 | Pretendard | OFL-1.1 | 사용 중 | |
 | API 타입 | openapi-typescript | MIT | 사용 중 | BE OpenAPI → `src/api/schema.d.ts` |
-| API 호출 | openapi-fetch | MIT | 제안 | 생성된 타입으로 주소·요청·응답을 검사한다. 쿠키는 `credentials: "include"` |
+| API 호출 | openapi-fetch | MIT | 제안 | 생성된 타입으로 주소·요청·응답을 검사한다. 쿠키는 `credentials: "same-origin"` |
 | 서버 데이터 상태 | TanStack Router `loader` | MIT | 사용 중 | R1은 loader와 `router.invalidate()`로 충분하다. TanStack Query는 대시보드 영역이 여럿이 되는 R2에서 다시 본다 |
 | 검사 | ESLint, Prettier, Vitest, Testing Library | MIT | 사용 중 | 완료 판정은 `pnpm check`, `pnpm build` |
 | 라이선스 | `scripts/licenses.mjs` | - | 사용 중 | 허용 목록 검사, `THIRD_PARTY_LICENSES.txt` 생성 |

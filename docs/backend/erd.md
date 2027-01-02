@@ -4,7 +4,7 @@
 - 상태: R1 초안 (identity, schedule)
 - 근거: [백엔드 명세](spec.md), [결정 0007](../decisions/0007-db-access-async-sqlalchemy.md)
 
-SQLite 파일 하나, 테이블 변경은 Alembic 마이그레이션으로만 한다. 테이블마다 주인 context가 있고, 주인만 쓴다.
+SQLite 파일 하나, 테이블 변경은 Alembic 마이그레이션으로만 한다. 마이그레이션은 `app/platform/persistence/migrations/`에 손으로 쓴다([0007 보완](../decisions/0007-db-access-async-sqlalchemy.md)). 테이블마다 주인 context가 있고, 주인만 쓴다.
 
 ```mermaid
 erDiagram
@@ -36,6 +36,7 @@ erDiagram
     text code_verifier "PKCE"
     text nonce
     text next_path
+    text browser_hash "myhub_login 쿠키 값의 해시"
     datetime expires_at "10분"
   }
   events {
@@ -68,8 +69,8 @@ erDiagram
 
 | 테이블 | 주인 context | 다른 곳에서 읽음 | 비고 |
 |---|---|---|---|
-| `users` | identity | platform 세션 확인기 (`id`, `time_zone`) | [0009](../decisions/0009-auth-check-in-platform.md) |
-| `sessions` | identity | platform 세션 확인기 (`id`, `user_id`, `token_hash`, `expires_at`, `last_used_at`), `last_used_at`만 갱신 | 0009 |
+| `users` | identity | platform 세션 확인기 (`id`, `email`, `time_zone`) | [0009](../decisions/0009-auth-check-in-platform.md) |
+| `sessions` | identity | platform 세션 확인기 (`id`, `user_id`, `token_hash`, `created_at`, `expires_at`, `last_used_at`), `last_used_at` 갱신과 허용 목록에서 빠진 사용자의 세션 삭제만 | 0009 |
 | `oauth_states` | identity | 없음 | 로그인 중에만 있는 행. 쓰면 바로 지운다 |
 | `events` | schedule | 없음 | |
 | `todos` | schedule | 없음 | |
@@ -88,9 +89,10 @@ erDiagram
 | `events` | `(user_id, date)` | 하루·한 주 조회, 오늘 요약 |
 | `todos` | `(user_id, completed_at, due_date)` | 남은·끝낸 목록, 오늘 요약 |
 
-- 인덱스 정의는 각 context `domain/`에 상수로 두고, 적용은 마이그레이션에서 한다(`backend/agent/rules/architecture.md`).
+- 인덱스 정의는 각 context `domain/`에 상수로 두고, 적용은 마이그레이션에서 한다(`backend/agent/rules/architecture.md`). 마이그레이션은 context를 import하지 않으므로, context마다 "도메인 상수·테이블 정의가 마이그레이션 결과와 같다"는 시험을 둔다.
 - 지운 행(`deleted_at`이 있음)은 모든 조회에서 뺀다. 행 수가 적어 인덱스에 넣지 않는다.
 
 ## 변경 기록
 
 - 2027-01-02: R1 테이블 (users, sessions, oauth_states, events, todos)
+- 2027-01-02: `oauth_states.browser_hash`, 마이그레이션 위치
