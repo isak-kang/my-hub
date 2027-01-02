@@ -3,10 +3,16 @@ import type { ScheduleView } from "@/lib/storage"
 
 export type EventRequest = Schemas["EventRequest"]
 
-export const getEvents = (date: string | undefined, view: ScheduleView) =>
+export const getEvents = (
+  date: string | undefined,
+  view: Exclude<ScheduleView, "month">
+) =>
   unwrap(
     client.GET("/api/schedule/events", { params: { query: { date, view } } })
   )
+
+export const getCalendar = (date: string | undefined) =>
+  unwrap(client.GET("/api/schedule/calendar", { params: { query: { date } } }))
 
 export const getEventDefaults = (date?: string) =>
   unwrap(

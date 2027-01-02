@@ -38,13 +38,22 @@ class SqlEventRepository(EventRepository):
         async with self._engine.begin() as conn:
             await conn.execute(events.insert().values(**_event_values(event)))
 
-    async def update(self, event: Event) -> None:
-        values = _event_values(event)
-        values.pop("id"), values.pop("user_id"), values.pop("created_at")
+    async def update(self, event: Event) -> bool:
+        fixed = ("id", "user_id", "created_at", "deleted_at")
+        changes = {column: value for column, value in _event_values(event).items() if column not in fixed}
+        return await self._save(event, changes, events.c.deleted_at.is_(None))
+
+    async def set_deleted(self, event: Event) -> None:
+        await self._save(event, {"deleted_at": event.deleted_at})
+
+    async def _save(self, event: Event, changes: dict[str, Any], *extra: sa.ColumnElement[bool]) -> bool:
         async with self._engine.begin() as conn:
-            await conn.execute(
-                events.update().where(events.c.id == event.id, events.c.user_id == event.user_id).values(**values)
+            result = await conn.execute(
+                events.update()
+                .where(events.c.id == event.id, events.c.user_id == event.user_id, *extra)
+                .values(**changes)
             )
+        return result.rowcount == 1
 
     async def _one(self, user_id: str, event_id: str, *, include_deleted: bool) -> Event | None:
         query = sa.select(events).where(events.c.user_id == user_id, events.c.id == event_id)
@@ -71,6 +80,20 @@ class SqlEventRepository(EventRepository):
             rows = (await conn.execute(query)).mappings().all()
         return [_event(row) for row in rows]
 
+    async def count_by_date(self, user_id: str, start: date, end: date) -> dict[date, int]:
+        query = (
+            sa.select(events.c.date, sa.func.count())
+            .where(
+                events.c.user_id == user_id,
+                events.c.deleted_at.is_(None),
+                events.c.date >= start,
+                events.c.date <= end,
+            )
+            .group_by(events.c.date)
+        )
+        async with self._engine.connect() as conn:
+            return {day: count for day, count in (await conn.execute(query)).all()}
+
 
 class SqlTodoRepository(TodoRepository):
     def __init__(self, engine: AsyncEngine) -> None:
@@ -80,13 +103,20 @@ class SqlTodoRepository(TodoRepository):
         async with self._engine.begin() as conn:
             await conn.execute(todos.insert().values(**_todo_values(todo)))
 
-    async def update(self, todo: Todo) -> None:
-        values = _todo_values(todo)
-        values.pop("id"), values.pop("user_id"), values.pop("created_at")
+    async def update(self, todo: Todo) -> bool:
+        fixed = ("id", "user_id", "created_at", "deleted_at")
+        changes = {column: value for column, value in _todo_values(todo).items() if column not in fixed}
+        return await self._save(todo, changes, todos.c.deleted_at.is_(None))
+
+    async def set_deleted(self, todo: Todo) -> None:
+        await self._save(todo, {"deleted_at": todo.deleted_at})
+
+    async def _save(self, todo: Todo, changes: dict[str, Any], *extra: sa.ColumnElement[bool]) -> bool:
         async with self._engine.begin() as conn:
-            await conn.execute(
-                todos.update().where(todos.c.id == todo.id, todos.c.user_id == todo.user_id).values(**values)
+            result = await conn.execute(
+                todos.update().where(todos.c.id == todo.id, todos.c.user_id == todo.user_id, *extra).values(**changes)
             )
+        return result.rowcount == 1
 
     async def _one(self, user_id: str, todo_id: str, *, include_deleted: bool) -> Todo | None:
         query = sa.select(todos).where(todos.c.user_id == user_id, todos.c.id == todo_id)

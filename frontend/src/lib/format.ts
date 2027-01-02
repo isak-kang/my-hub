@@ -45,3 +45,31 @@ export function formatTimeRange(event: {
   if (event.all_day || !event.start_time || !event.end_time) return "종일"
   return `${event.start_time} – ${event.end_time}`
 }
+
+/** "2027-01" 또는 "2027-01-02" → "2027년 1월" */
+export function formatMonth(isoMonth: string) {
+  const [year, month] = isoMonth.split("-").map(Number)
+  return `${year}년 ${month}월`
+}
+
+/** 482300 → "482,300원" */
+export function formatWon(amount: number) {
+  return `${amount.toLocaleString("ko-KR")}원`
+}
+
+/** 늘었으면 +, 줄었으면 −를 붙여요. 120000 → "+120,000원" */
+export function formatSignedWon(amount: number) {
+  if (amount === 0) return "0원"
+  return `${amount > 0 ? "+" : "−"}${formatWon(Math.abs(amount))}`
+}
+
+/** 금액 입력칸: 숫자만 남기고 쉼표를 붙여요. "12a000" → "12,000" */
+export function formatAmountInput(text: string) {
+  const digits = text.replace(/\D/g, "").slice(0, 12)
+  return digits ? Number(digits).toLocaleString("ko-KR") : ""
+}
+
+/** 금액 입력칸의 글자를 BE에 보낼 정수로 바꿔요. 비어 있으면 0이에요. */
+export function parseAmountInput(text: string) {
+  return Number(text.replace(/\D/g, ""))
+}

@@ -9,6 +9,7 @@ from app.contexts.schedule.application.dto import TodoInput
 from app.contexts.schedule.application.service import ScheduleService
 from app.contexts.schedule.dependencies import get_current_user, get_schedule_service
 from app.contexts.schedule.presentation.schemas import (
+    CalendarResponse,
     DeletedResponse,
     DueOptionResponse,
     DueOptionsResponse,
@@ -26,6 +27,8 @@ from app.shared.auth import CurrentUser
 from app.shared.response.api_response import ApiResponse
 
 router = APIRouter(prefix="/schedule", tags=["schedule"])
+
+MIN_CALENDAR_DATE, MAX_CALENDAR_DATE = date(2000, 1, 1), date(2100, 12, 31)
 
 ServiceDep = Annotated[ScheduleService, Depends(get_schedule_service)]
 UserDep = Annotated[CurrentUser, Depends(get_current_user)]
@@ -56,6 +59,18 @@ async def list_events(
 ) -> ApiResponse[EventsViewResponse]:
     """API-11. One day, or the Monday-to-Sunday week containing ``date``."""
     return ApiResponse.success(EventsViewResponse.from_dto(await service.events_view(user, date, view)))
+
+
+@router.get("/calendar", response_model=ApiResponse[CalendarResponse])
+async def month_calendar(
+    user: UserDep,
+    service: ServiceDep,
+    date: Annotated[
+        date | None, Query(ge=MIN_CALENDAR_DATE, le=MAX_CALENDAR_DATE, description="Defaults to the user's today")
+    ] = None,
+) -> ApiResponse[CalendarResponse]:
+    """API-18. The month containing ``date``, with the number of events on each day."""
+    return ApiResponse.success(CalendarResponse.from_dto(await service.calendar(user, date)))
 
 
 @router.get("/events/defaults", response_model=ApiResponse[EventDefaultsResponse])

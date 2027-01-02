@@ -1,7 +1,7 @@
 # 에러 코드
 
 - 최종 수정: 2027-01-02
-- 상태: R1 초안 (identity, schedule)
+- 상태: R1, R2 (identity, schedule, ledger)
 - 근거: [API 명세](api.md), `backend/agent/rules/api-response.md`
 
 ## 규칙
@@ -50,6 +50,28 @@
 | 409 | `SCHEDULE_009` | `RESTORE_EXPIRED` | 되돌릴 수 있는 시간이 지났어요. | 지운 지 10분이 지난 뒤 되돌리기 |
 | 400 | `SCHEDULE_010` | `INVALID_CURSOR` | 목록을 다시 불러와 주세요. | 해석할 수 없는 `cursor` |
 
+## ledger
+
+| HTTP | 코드 | 이름 | 문구 | 언제 |
+|---:|---|---|---|---|
+| 404 | `LEDGER_001` | `TRANSACTION_NOT_FOUND` | 기록을 찾을 수 없어요. | 없거나, 지웠거나, 다른 사용자의 기록 |
+| 400 | `LEDGER_002` | `AMOUNT_REQUIRED` | 금액을 1원 이상 입력해 주세요. | 0 이하 |
+| 400 | `LEDGER_003` | `AMOUNT_TOO_LARGE` | 금액은 100억 원까지 쓸 수 있어요. | 100억 초과 |
+| 400 | `LEDGER_004` | `CATEGORY_REQUIRED` | 분류를 골라 주세요. | 없거나, 다른 사용자의 분류이거나, 지출·수입이 맞지 않음 |
+| 400 | `LEDGER_005` | `MEMO_TOO_LONG` | 메모는 1,000자까지 쓸 수 있어요. | |
+| 400 | `LEDGER_006` | `DATE_OUT_OF_RANGE` | 날짜는 2000년부터 2100년까지 쓸 수 있어요. | |
+| 409 | `LEDGER_007` | `RESTORE_EXPIRED` | 되돌릴 수 있는 시간이 지났어요. | 지운 지 10분이 지남 |
+| 404 | `LEDGER_008` | `CATEGORY_NOT_FOUND` | 분류를 찾을 수 없어요. | 고치거나 거를 분류가 없음 |
+| 400 | `LEDGER_009` | `CATEGORY_NAME_REQUIRED` | 분류 이름을 입력해 주세요. | |
+| 400 | `LEDGER_010` | `CATEGORY_NAME_TOO_LONG` | 분류 이름은 20자까지 쓸 수 있어요. | |
+| 409 | `LEDGER_011` | `CATEGORY_NAME_TAKEN` | 이미 있는 분류 이름이에요. | 지출끼리, 수입끼리 같은 이름 |
+| 404 | `LEDGER_012` | `SUBSCRIPTION_NOT_FOUND` | 정기 결제를 찾을 수 없어요. | |
+| 400 | `LEDGER_013` | `SUBSCRIPTION_NAME_REQUIRED` | 이름을 입력해 주세요. | |
+| 400 | `LEDGER_014` | `SUBSCRIPTION_NAME_TOO_LONG` | 이름은 50자까지 쓸 수 있어요. | |
+| 400 | `LEDGER_015` | `BILLING_DAY_INVALID` | 납부일은 1일부터 31일까지 고를 수 있어요. | |
+| 400 | `LEDGER_016` | `BILLING_MONTH_INVALID` | 납부하는 달을 골라 주세요. | 매년인데 달이 없거나 1~12가 아님 |
+| 409 | `LEDGER_017` | `SUBSCRIPTION_CHANGED` | 방금 다른 곳에서 바뀌었어요. 다시 시도해 주세요. | 동시에 고쳐서 3번 다시 해도 저장하지 못함 |
+
 ## FE가 따로 다루는 코드
 
 | 코드 | FE 동작 |
@@ -61,6 +83,8 @@
 | `SCHEDULE_001`, `007` | 고치기 화면이면 토스트 후 목록으로 |
 | `SCHEDULE_009` | 토스트로 문구 |
 | `SCHEDULE_010` | 목록을 처음부터 다시 불러온다 |
+| `LEDGER_002`~`006`, `009`~`011`, `013`~`016` | 해당 입력칸 아래에 문구 |
+| `LEDGER_001`, `012` | 고치기 화면이면 토스트 후 목록으로 |
 | 그 밖 | 화면의 에러 상태에 문구 + 다시 시도 |
 
 - 입력칸과 코드의 연결(`SCHEDULE_002` → 제목 칸)은 FE 명세에 적는다.
@@ -70,3 +94,4 @@
 
 - 2027-01-02: R1 코드 (IDENTITY_001~005, SCHEDULE_001~010), 공통 코드 문구
 - 2027-01-02: `IDENTITY_001`을 `USER_BLOCKED`로, `UNAUTHORIZED`에 막힌 사용자
+- 2027-01-03: R2 코드 (LEDGER_001~017)

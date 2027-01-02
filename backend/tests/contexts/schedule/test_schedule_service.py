@@ -4,9 +4,9 @@ import pytest
 
 from app.contexts.schedule.application.dto import TodoInput
 from app.contexts.schedule.application.service import ScheduleService
-from app.contexts.schedule.domain.errors import ScheduleError
-from app.contexts.schedule.domain.event import EventDraft
-from app.contexts.schedule.domain.todo import DuePreset
+from app.contexts.schedule.domain.errors import ScheduleError, ScheduleErrorCode
+from app.contexts.schedule.domain.event import Event, EventDraft
+from app.contexts.schedule.domain.todo import DuePreset, Todo
 from app.shared.auth import CurrentUser
 from tests.fakes import FixedClock, InMemoryEventRepository, InMemoryTodoRepository
 
@@ -225,3 +225,40 @@ async def test_todo_detail_has_edit_screen_fields() -> None:
     assert detail.due_label == "내일까지"
     assert [o.preset for o in detail.due_options][1] is DuePreset.TODAY
     assert [o.label for o in s.service.due_options(USER)] == ["없음", "오늘", "내일", "날짜 고르기"]
+
+
+@pytest.mark.parametrize("action", ["edit", "complete"])
+async def test_a_late_change_does_not_bring_back_a_deleted_todo(action: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    s = Setup()
+    todo = await s.todo("우유")
+    save = s.todos.update
+
+    async def deleted_first(row: Todo) -> bool:
+        await s.service.delete_todo(USER, row.id)
+        return await save(row)
+
+    monkeypatch.setattr(s.todos, "update", deleted_first)
+    with pytest.raises(ScheduleError) as error:
+        if action == "edit":
+            await s.service.update_todo(USER, todo.id, TodoInput("두유", DuePreset.NONE, None, None))
+        else:
+            await s.service.complete_todo(USER, todo.id)
+    assert error.value.code == ScheduleErrorCode.TODO_NOT_FOUND.value[1]
+    assert (await s.service.list_todos(USER, "open", None, None)).items == []
+    assert (await s.service.restore_todo(USER, todo.id)).title == "우유"
+
+
+async def test_a_late_edit_does_not_bring_back_a_deleted_event(monkeypatch: pytest.MonkeyPatch) -> None:
+    s = Setup()
+    event = await s.event("치과")
+    save = s.events.update
+
+    async def deleted_first(row: Event) -> bool:
+        await s.service.delete_event(USER, row.id)
+        return await save(row)
+
+    monkeypatch.setattr(s.events, "update", deleted_first)
+    with pytest.raises(ScheduleError) as error:
+        await s.service.update_event(USER, event.id, EventDraft("안과", TODAY, True, None, None, None))
+    assert error.value.code == ScheduleErrorCode.EVENT_NOT_FOUND.value[1]
+    assert (await s.service.today_summary(USER)).events == []

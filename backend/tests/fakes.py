@@ -9,6 +9,10 @@ from app.contexts.identity.domain.login import LoginState
 from app.contexts.identity.domain.ports import GoogleAuthorization
 from app.contexts.identity.domain.repository import LoginStateRepository, UserRepository
 from app.contexts.identity.domain.user import GoogleProfile, User
+from app.contexts.ledger.domain.category import Category
+from app.contexts.ledger.domain.repository import CategoryRepository, SubscriptionRepository, TransactionRepository
+from app.contexts.ledger.domain.subscription import Subscription
+from app.contexts.ledger.domain.transaction import Transaction
 from app.contexts.schedule.domain.cursor import DoneKey, OpenKey
 from app.contexts.schedule.domain.event import Event
 from app.contexts.schedule.domain.repository import EventRepository, TodoRepository
@@ -137,9 +141,14 @@ class InMemoryEventRepository(EventRepository):
     async def add(self, event: Event) -> None:
         self.rows[event.id] = copy.deepcopy(event)
 
-    async def update(self, event: Event) -> None:
-        if event.id in self.rows and self.rows[event.id].user_id == event.user_id:
-            self.rows[event.id] = copy.deepcopy(event)
+    async def update(self, event: Event) -> bool:
+        if await self.get(event.user_id, event.id) is None:
+            return False
+        self.rows[event.id] = replace(event, deleted_at=None)
+        return True
+
+    async def set_deleted(self, event: Event) -> None:
+        self.rows[event.id].deleted_at = event.deleted_at
 
     async def get(self, user_id: str, event_id: str) -> Event | None:
         event = await self.get_including_deleted(user_id, event_id)
@@ -156,6 +165,12 @@ class InMemoryEventRepository(EventRepository):
             if e.user_id == user_id and e.deleted_at is None and start <= e.date <= end
         ]
 
+    async def count_by_date(self, user_id: str, start: date, end: date) -> dict[date, int]:
+        counts: dict[date, int] = {}
+        for event in await self.list_between(user_id, start, end):
+            counts[event.date] = counts.get(event.date, 0) + 1
+        return counts
+
 
 class InMemoryTodoRepository(TodoRepository):
     def __init__(self) -> None:
@@ -164,9 +179,14 @@ class InMemoryTodoRepository(TodoRepository):
     async def add(self, todo: Todo) -> None:
         self.rows[todo.id] = copy.deepcopy(todo)
 
-    async def update(self, todo: Todo) -> None:
-        if todo.id in self.rows and self.rows[todo.id].user_id == todo.user_id:
-            self.rows[todo.id] = copy.deepcopy(todo)
+    async def update(self, todo: Todo) -> bool:
+        if await self.get(todo.user_id, todo.id) is None:
+            return False
+        self.rows[todo.id] = replace(todo, deleted_at=None)
+        return True
+
+    async def set_deleted(self, todo: Todo) -> None:
+        self.rows[todo.id].deleted_at = todo.deleted_at
 
     async def get(self, user_id: str, todo_id: str) -> Todo | None:
         todo = await self.get_including_deleted(user_id, todo_id)
@@ -207,3 +227,111 @@ class InMemoryTodoRepository(TodoRepository):
 
     async def count_open_due_by(self, user_id: str, today: date) -> int:
         return len(await self.list_open_due_by(user_id, today, 10**9))
+
+
+# ledger --------------------------------------------------------------------------------------------
+
+
+class InMemoryCategoryRepository(CategoryRepository):
+    def __init__(self) -> None:
+        self.rows: dict[str, Category] = {}
+
+    def _taken(self, c: Category) -> bool:
+        return any(
+            (r.user_id, r.kind, r.name) == (c.user_id, c.kind, c.name) and r.id != c.id for r in self.rows.values()
+        )
+
+    async def list_all(self, user_id: str) -> list[Category]:
+        return [copy.deepcopy(c) for c in self.rows.values() if c.user_id == user_id]
+
+    async def get(self, user_id: str, category_id: str) -> Category | None:
+        return next((c for c in await self.list_all(user_id) if c.id == category_id), None)
+
+    async def add_missing(self, categories: list[Category]) -> None:
+        for category in categories:
+            if category.id not in self.rows:
+                await self.add(category)
+
+    async def add(self, category: Category) -> bool:
+        if self._taken(category):
+            return False
+        self.rows[category.id] = copy.deepcopy(category)
+        return True
+
+    async def update(self, category: Category) -> bool:
+        return await self.add(category)
+
+
+class InMemoryTransactionRepository(TransactionRepository):
+    def __init__(self) -> None:
+        self.rows: dict[str, Transaction] = {}
+
+    async def add(self, transaction: Transaction) -> None:
+        self.rows[transaction.id] = copy.deepcopy(transaction)
+
+    async def update(self, transaction: Transaction) -> bool:
+        if await self.get(transaction.user_id, transaction.id) is None:
+            return False
+        self.rows[transaction.id] = replace(transaction, deleted_at=None)
+        return True
+
+    async def set_deleted(self, transaction: Transaction) -> None:
+        self.rows[transaction.id].deleted_at = transaction.deleted_at
+
+    async def get(self, user_id: str, transaction_id: str) -> Transaction | None:
+        found = await self.get_including_deleted(user_id, transaction_id)
+        return found if found and found.deleted_at is None else None
+
+    async def get_including_deleted(self, user_id: str, transaction_id: str) -> Transaction | None:
+        found = self.rows.get(transaction_id)
+        return copy.deepcopy(found) if found and found.user_id == user_id else None
+
+    async def list_between(self, user_id: str, start: date, end: date) -> list[Transaction]:
+        return [
+            copy.deepcopy(t)
+            for t in self.rows.values()
+            if t.user_id == user_id and t.deleted_at is None and start <= t.date <= end
+        ]
+
+
+class InMemorySubscriptionRepository(SubscriptionRepository):
+    def __init__(self, transactions: InMemoryTransactionRepository) -> None:
+        self.rows: dict[str, Subscription] = {}
+        self._transactions = transactions
+
+    async def add(self, subscription: Subscription) -> None:
+        self.rows[subscription.id] = copy.deepcopy(subscription)
+
+    async def update(self, subscription: Subscription) -> bool:
+        stored = self.rows.get(subscription.id)
+        if stored is None or stored.user_id != subscription.user_id or stored.version != subscription.version:
+            return False
+        subscription.version += 1
+        self.rows[subscription.id] = copy.deepcopy(subscription)
+        return True
+
+    async def record(self, subscription: Subscription, transaction: Transaction) -> bool:
+        if not await self.update(subscription):
+            return False
+        key = (transaction.subscription_id, transaction.due_date)
+        if all((t.subscription_id, t.due_date) != key for t in self._transactions.rows.values()):
+            await self._transactions.add(transaction)
+        return True
+
+    async def get(self, user_id: str, subscription_id: str) -> Subscription | None:
+        found = await self.get_including_deleted(user_id, subscription_id)
+        return found if found and found.deleted_at is None else None
+
+    async def get_including_deleted(self, user_id: str, subscription_id: str) -> Subscription | None:
+        found = self.rows.get(subscription_id)
+        return copy.deepcopy(found) if found and found.user_id == user_id else None
+
+    async def list_all(self, user_id: str) -> list[Subscription]:
+        return [copy.deepcopy(s) for s in self.rows.values() if s.user_id == user_id and s.deleted_at is None]
+
+    async def list_due(self, until: date) -> list[Subscription]:
+        return [
+            copy.deepcopy(s)
+            for s in self.rows.values()
+            if s.deleted_at is None and s.next_due_date is not None and s.next_due_date <= until
+        ]

@@ -4,12 +4,14 @@ import {
   CircleCheckIcon,
   HouseIcon,
   UserRoundIcon,
+  WalletIcon,
 } from "lucide-react"
 
 const TABS = [
   { to: "/", label: "홈", icon: HouseIcon },
   { to: "/schedule", label: "일정", icon: CalendarDaysIcon },
   { to: "/todos", label: "할 일", icon: CircleCheckIcon },
+  { to: "/ledger", label: "가계부", icon: WalletIcon },
   { to: "/me", label: "내 정보", icon: UserRoundIcon },
 ] as const
 
@@ -18,7 +20,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="주요 화면"
-      className="sticky bottom-0 z-10 mt-auto grid grid-cols-4 border-t bg-background pb-[env(safe-area-inset-bottom)]"
+      className="sticky bottom-0 z-10 mt-auto grid grid-cols-5 border-t bg-background pb-[env(safe-area-inset-bottom)]"
     >
       {TABS.map(({ to, label, icon: Icon }) => (
         <Link

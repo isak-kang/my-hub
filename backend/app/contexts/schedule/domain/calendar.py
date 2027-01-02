@@ -16,6 +16,14 @@ def week_start(day: date) -> date:
     return day - timedelta(days=day.weekday())
 
 
+def month_start(day: date) -> date:
+    return day.replace(day=1)
+
+
+def next_month_start(day: date) -> date:
+    return month_start(month_start(day) + timedelta(days=31))
+
+
 def month_day(day: date, today: date) -> str:
     """ "1월 5일", with the year when it is not this year: "2026년 12월 20일"."""
     text = f"{day.month}월 {day.day}일"

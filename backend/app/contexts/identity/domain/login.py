@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 LOGIN_STATE_TTL = timedelta(minutes=10)
 
 # Paths of the web app. `next` must be one of these or below them (open-redirect defence).
-APP_PATH_PREFIXES = ("/schedule", "/todos", "/me")
+APP_PATH_PREFIXES = ("/schedule", "/todos", "/ledger", "/me")
 
 
 def random_token() -> str:

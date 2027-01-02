@@ -17,6 +17,7 @@ NOW = datetime(2027, 1, 2, 1, 30, tzinfo=UTC)
         ("", "/"),
         ("/", "/"),
         ("/todos", "/todos"),
+        ("/ledger?month=2027-01", "/ledger?month=2027-01"),
         ("/todos?tab=done", "/todos?tab=done"),
         ("/schedule/new?date=2027-01-02", "/schedule/new?date=2027-01-02"),
         ("/me#top", "/me"),

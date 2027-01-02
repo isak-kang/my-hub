@@ -196,3 +196,25 @@ def test_cookie_post_from_another_site_is_403(world: World) -> None:
 
     assert response.status_code == 403 and world.todos.rows.keys() <= {same_site.json()["data"]["id"]}
     assert same_site.status_code == 201
+
+
+def test_month_calendar_counts_events(world: World) -> None:
+    for day in ("2027-01-02", "2027-01-02", "2027-02-01"):
+        world.client.post("/api/schedule/events", json=EVENT | {"date": day})
+
+    january = world.client.get("/api/schedule/calendar").json()["data"]
+    february = world.client.get("/api/schedule/calendar", params={"date": "2027-02-15"}).json()["data"]
+    days = {d["date"]: d for week in january["weeks"] for d in week}
+
+    assert (january["start_date"], january["prev_date"], january["next_date"]) == (
+        "2027-01-01",
+        "2026-12-01",
+        "2027-02-01",
+    )
+    assert [len(week) for week in january["weeks"]] == [7] * 5
+    assert january["weeks"][0][0] == {"date": "2026-12-28", "in_month": False, "is_today": False, "event_count": 0}
+    assert days["2027-01-02"] == {"date": "2027-01-02", "in_month": True, "is_today": True, "event_count": 2}
+    assert (january["new_event_date"], february["new_event_date"]) == ("2027-01-02", "2027-02-01")
+    assert len(february["weeks"]) == 4
+    assert january["refresh_at"] == "2027-01-02T15:00:00Z"
+    assert world.client.get("/api/schedule/calendar", params={"date": "1999-12-31"}).status_code == 422

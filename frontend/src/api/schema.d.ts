@@ -119,6 +119,310 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ledger/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ledger Summary
+         * @description API-30. The dashboard's money area.
+         */
+        get: operations["ledger_summary_api_ledger_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ledger/month": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ledger Month
+         * @description API-31. ``category_id`` narrows the days only; the totals stay those of the whole month.
+         */
+        get: operations["ledger_month_api_ledger_month_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ledger/transactions/defaults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Transaction Defaults
+         * @description API-32. Prefill for the new-record screen.
+         */
+        get: operations["transaction_defaults_api_ledger_transactions_defaults_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ledger/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Transaction
+         * @description API-33.
+         */
+        post: operations["create_transaction_api_ledger_transactions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ledger/transactions/{transaction_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Transaction
+         * @description API-34. Everything the edit screen needs.
+         */
+        get: operations["get_transaction_api_ledger_transactions__transaction_id__get"];
+        /**
+         * Update Transaction
+         * @description API-35. The whole body, like create.
+         */
+        put: operations["update_transaction_api_ledger_transactions__transaction_id__put"];
+        post?: never;
+        /**
+         * Delete Transaction
+         * @description API-36. Soft delete; restorable for 10 minutes.
+         */
+        delete: operations["delete_transaction_api_ledger_transactions__transaction_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ledger/transactions/{transaction_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Transaction
+         * @description API-37. 409 LEDGER_007 after 10 minutes.
+         */
+        post: operations["restore_transaction_api_ledger_transactions__transaction_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ledger/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Categories
+         * @description API-40. Expenses first. The first call creates the default categories.
+         */
+        get: operations["list_categories_api_ledger_categories_get"];
+        put?: never;
+        /**
+         * Create Category
+         * @description API-41.
+         */
+        post: operations["create_category_api_ledger_categories_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ledger/categories/{category_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Rename Category
+         * @description API-42. Only the name; a category never moves between expense and income.
+         */
+        put: operations["rename_category_api_ledger_categories__category_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ledger/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Subscriptions
+         * @description API-50. Next due first, paused ones last.
+         */
+        get: operations["list_subscriptions_api_ledger_subscriptions_get"];
+        put?: never;
+        /**
+         * Create Subscription
+         * @description API-52. Due today means it is recorded right away.
+         */
+        post: operations["create_subscription_api_ledger_subscriptions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ledger/subscriptions/defaults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Subscription Defaults
+         * @description API-51. Prefill for the new-subscription screen.
+         */
+        get: operations["subscription_defaults_api_ledger_subscriptions_defaults_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ledger/subscriptions/{subscription_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Subscription
+         * @description API-53. Everything the edit screen needs.
+         */
+        get: operations["get_subscription_api_ledger_subscriptions__subscription_id__get"];
+        /**
+         * Update Subscription
+         * @description API-54. Records already made stay as they are.
+         */
+        put: operations["update_subscription_api_ledger_subscriptions__subscription_id__put"];
+        post?: never;
+        /**
+         * Delete Subscription
+         * @description API-55. Soft delete; restorable for 10 minutes.
+         */
+        delete: operations["delete_subscription_api_ledger_subscriptions__subscription_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ledger/subscriptions/{subscription_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Subscription
+         * @description API-56. 409 LEDGER_007 after 10 minutes.
+         */
+        post: operations["restore_subscription_api_ledger_subscriptions__subscription_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ledger/subscriptions/{subscription_id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pause Subscription
+         * @description API-57. Idempotent.
+         */
+        post: operations["pause_subscription_api_ledger_subscriptions__subscription_id__pause_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ledger/subscriptions/{subscription_id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resume Subscription
+         * @description API-58. Idempotent.
+         */
+        post: operations["resume_subscription_api_ledger_subscriptions__subscription_id__resume_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/schedule/today": {
         parameters: {
             query?: never;
@@ -157,6 +461,26 @@ export interface paths {
          * @description API-12.
          */
         post: operations["create_event_api_schedule_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/schedule/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Month Calendar
+         * @description API-18. The month containing ``date``, with the number of events on each day.
+         */
+        get: operations["month_calendar_api_schedule_calendar_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -367,6 +691,36 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ApiResponse[CalendarResponse] */
+        ApiResponse_CalendarResponse_: {
+            /** Status */
+            status: number;
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            data?: components["schemas"]["CalendarResponse"] | null;
+        };
+        /** ApiResponse[CategoriesResponse] */
+        ApiResponse_CategoriesResponse_: {
+            /** Status */
+            status: number;
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            data?: components["schemas"]["CategoriesResponse"] | null;
+        };
+        /** ApiResponse[CategoryResponse] */
+        ApiResponse_CategoryResponse_: {
+            /** Status */
+            status: number;
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            data?: components["schemas"]["CategoryResponse"] | null;
+        };
         /** ApiResponse[DeletedResponse] */
         ApiResponse_DeletedResponse_: {
             /** Status */
@@ -427,6 +781,26 @@ export interface components {
             message: string;
             data?: components["schemas"]["HealthResponse"] | null;
         };
+        /** ApiResponse[LedgerDeletedResponse] */
+        ApiResponse_LedgerDeletedResponse_: {
+            /** Status */
+            status: number;
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            data?: components["schemas"]["LedgerDeletedResponse"] | null;
+        };
+        /** ApiResponse[LedgerSummaryResponse] */
+        ApiResponse_LedgerSummaryResponse_: {
+            /** Status */
+            status: number;
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            data?: components["schemas"]["LedgerSummaryResponse"] | null;
+        };
         /** ApiResponse[LoginErrorResponse] */
         ApiResponse_LoginErrorResponse_: {
             /** Status */
@@ -447,6 +821,16 @@ export interface components {
             message: string;
             data?: components["schemas"]["MeResponse"] | null;
         };
+        /** ApiResponse[MonthResponse] */
+        ApiResponse_MonthResponse_: {
+            /** Status */
+            status: number;
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            data?: components["schemas"]["MonthResponse"] | null;
+        };
         /** ApiResponse[NoneType] */
         ApiResponse_NoneType_: {
             /** Status */
@@ -457,6 +841,46 @@ export interface components {
             message: string;
             /** Data */
             data?: null;
+        };
+        /** ApiResponse[SubscriptionDefaultsResponse] */
+        ApiResponse_SubscriptionDefaultsResponse_: {
+            /** Status */
+            status: number;
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            data?: components["schemas"]["SubscriptionDefaultsResponse"] | null;
+        };
+        /** ApiResponse[SubscriptionFormResponse] */
+        ApiResponse_SubscriptionFormResponse_: {
+            /** Status */
+            status: number;
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            data?: components["schemas"]["SubscriptionFormResponse"] | null;
+        };
+        /** ApiResponse[SubscriptionListResponse] */
+        ApiResponse_SubscriptionListResponse_: {
+            /** Status */
+            status: number;
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            data?: components["schemas"]["SubscriptionListResponse"] | null;
+        };
+        /** ApiResponse[SubscriptionResponse] */
+        ApiResponse_SubscriptionResponse_: {
+            /** Status */
+            status: number;
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            data?: components["schemas"]["SubscriptionResponse"] | null;
         };
         /** ApiResponse[TodaySummaryResponse] */
         ApiResponse_TodaySummaryResponse_: {
@@ -487,6 +911,128 @@ export interface components {
             /** Message */
             message: string;
             data?: components["schemas"]["TodoListResponse"] | null;
+        };
+        /** ApiResponse[TransactionDefaultsResponse] */
+        ApiResponse_TransactionDefaultsResponse_: {
+            /** Status */
+            status: number;
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            data?: components["schemas"]["TransactionDefaultsResponse"] | null;
+        };
+        /** ApiResponse[TransactionFormResponse] */
+        ApiResponse_TransactionFormResponse_: {
+            /** Status */
+            status: number;
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            data?: components["schemas"]["TransactionFormResponse"] | null;
+        };
+        /** ApiResponse[TransactionResponse] */
+        ApiResponse_TransactionResponse_: {
+            /** Status */
+            status: number;
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            data?: components["schemas"]["TransactionResponse"] | null;
+        };
+        /** CalendarDayResponse */
+        CalendarDayResponse: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** In Month */
+            in_month: boolean;
+            /** Is Today */
+            is_today: boolean;
+            /** Event Count */
+            event_count: number;
+        };
+        /** CalendarResponse */
+        CalendarResponse: {
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * Prev Date
+             * Format: date
+             */
+            prev_date: string;
+            /**
+             * Next Date
+             * Format: date
+             */
+            next_date: string;
+            /**
+             * New Event Date
+             * Format: date
+             */
+            new_event_date: string;
+            /**
+             * Refresh At
+             * Format: date-time
+             */
+            refresh_at: string;
+            /** Weeks */
+            weeks: components["schemas"]["CalendarDayResponse"][][];
+        };
+        /** CategoriesResponse */
+        CategoriesResponse: {
+            /** Categories */
+            categories: components["schemas"]["CategoryResponse"][];
+        };
+        /** CategoryCreateRequest */
+        CategoryCreateRequest: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "expense" | "income";
+            /** Name */
+            name: string;
+        };
+        /** CategoryExpenseResponse */
+        CategoryExpenseResponse: {
+            /** Category Id */
+            category_id: string;
+            /** Category Name */
+            category_name: string;
+            /** Amount */
+            amount: number;
+            /** Percent */
+            percent: number;
+        };
+        /** CategoryResponse */
+        CategoryResponse: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "expense" | "income";
+            /** Name */
+            name: string;
+        };
+        /** CategoryUpdateRequest */
+        CategoryUpdateRequest: {
+            /** Name */
+            name: string;
         };
         /** DayResponse */
         DayResponse: {
@@ -661,6 +1207,53 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** LedgerDayResponse */
+        LedgerDayResponse: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Is Today */
+            is_today: boolean;
+            /** Cumulative Net */
+            cumulative_net: number | null;
+            /** Transactions */
+            transactions: components["schemas"]["TransactionResponse"][];
+        };
+        /** LedgerDeletedResponse */
+        LedgerDeletedResponse: {
+            /** Id */
+            id: string;
+            /**
+             * Restorable Until
+             * Format: date-time
+             */
+            restorable_until: string;
+        };
+        /** LedgerSummaryResponse */
+        LedgerSummaryResponse: {
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+            /** Month */
+            month: string;
+            /** Income */
+            income: number;
+            /** Expense */
+            expense: number;
+            /** Net */
+            net: number;
+            /** Upcoming */
+            upcoming: components["schemas"]["SubscriptionResponse"][];
+            /**
+             * Refresh At
+             * Format: date-time
+             */
+            refresh_at: string;
+        };
         /** LoginErrorResponse */
         LoginErrorResponse: {
             /** Code */
@@ -680,6 +1273,112 @@ export interface components {
             picture_url: string | null;
             /** Time Zone */
             time_zone: string;
+        };
+        /** MonthResponse */
+        MonthResponse: {
+            /** Month */
+            month: string;
+            /** Is Current */
+            is_current: boolean;
+            /** Prev Month */
+            prev_month: string;
+            /** Next Month */
+            next_month: string;
+            /** Income */
+            income: number;
+            /** Expense */
+            expense: number;
+            /** Net */
+            net: number;
+            /** Category Expenses */
+            category_expenses: components["schemas"]["CategoryExpenseResponse"][];
+            /** Category Id */
+            category_id: string | null;
+            /** Categories */
+            categories: components["schemas"]["CategoryResponse"][];
+            /** Days */
+            days: components["schemas"]["LedgerDayResponse"][];
+            /**
+             * Refresh At
+             * Format: date-time
+             */
+            refresh_at: string;
+        };
+        /** SubscriptionDefaultsResponse */
+        SubscriptionDefaultsResponse: {
+            /**
+             * Cycle
+             * @enum {string}
+             */
+            cycle: "monthly" | "yearly";
+            /** Billing Month */
+            billing_month: number;
+            /** Billing Day */
+            billing_day: number;
+            /** Categories */
+            categories: components["schemas"]["CategoryResponse"][];
+        };
+        /** SubscriptionFormResponse */
+        SubscriptionFormResponse: {
+            subscription: components["schemas"]["SubscriptionResponse"];
+            /** Categories */
+            categories: components["schemas"]["CategoryResponse"][];
+        };
+        /** SubscriptionListResponse */
+        SubscriptionListResponse: {
+            /** Subscriptions */
+            subscriptions: components["schemas"]["SubscriptionResponse"][];
+            /**
+             * Refresh At
+             * Format: date-time
+             */
+            refresh_at: string;
+        };
+        /** SubscriptionRequest */
+        SubscriptionRequest: {
+            /** Name */
+            name: string;
+            /** Amount */
+            amount: number;
+            /** Category Id */
+            category_id?: string | null;
+            /**
+             * Cycle
+             * @enum {string}
+             */
+            cycle: "monthly" | "yearly";
+            /** Billing Month */
+            billing_month?: number | null;
+            /** Billing Day */
+            billing_day: number;
+        };
+        /** SubscriptionResponse */
+        SubscriptionResponse: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Amount */
+            amount: number;
+            /** Category Id */
+            category_id: string;
+            /** Category Name */
+            category_name: string;
+            /**
+             * Cycle
+             * @enum {string}
+             */
+            cycle: "monthly" | "yearly";
+            /** Billing Month */
+            billing_month: number | null;
+            /** Billing Day */
+            billing_day: number;
+            /** Is Paused */
+            is_paused: boolean;
+            /** Next Due Date */
+            next_due_date: string | null;
+            /** Due Label */
+            due_label: string | null;
         };
         /** TodaySummaryResponse */
         TodaySummaryResponse: {
@@ -800,6 +1499,71 @@ export interface components {
             due_date?: string | null;
             /** Memo */
             memo?: string | null;
+        };
+        /** TransactionDefaultsResponse */
+        TransactionDefaultsResponse: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "expense" | "income";
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Categories */
+            categories: components["schemas"]["CategoryResponse"][];
+        };
+        /** TransactionFormResponse */
+        TransactionFormResponse: {
+            transaction: components["schemas"]["TransactionResponse"];
+            /** Categories */
+            categories: components["schemas"]["CategoryResponse"][];
+        };
+        /** TransactionRequest */
+        TransactionRequest: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "expense" | "income";
+            /** Amount */
+            amount: number;
+            /** Category Id */
+            category_id?: string | null;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Memo */
+            memo?: string | null;
+        };
+        /** TransactionResponse */
+        TransactionResponse: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "expense" | "income";
+            /** Amount */
+            amount: number;
+            /** Category Id */
+            category_id: string;
+            /** Category Name */
+            category_name: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Memo */
+            memo: string | null;
+            /** Is Automatic */
+            is_automatic: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -975,6 +1739,603 @@ export interface operations {
             };
         };
     };
+    ledger_summary_api_ledger_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_LedgerSummaryResponse_"];
+                };
+            };
+        };
+    };
+    ledger_month_api_ledger_month_get: {
+        parameters: {
+            query?: {
+                /** @description YYYY-MM. Defaults to the user's current month */
+                month?: string | null;
+                category_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_MonthResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    transaction_defaults_api_ledger_transactions_defaults_get: {
+        parameters: {
+            query?: {
+                /** @description YYYY-MM. Defaults to the user's current month */
+                month?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TransactionDefaultsResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_transaction_api_ledger_transactions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransactionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TransactionResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_transaction_api_ledger_transactions__transaction_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transaction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TransactionFormResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_transaction_api_ledger_transactions__transaction_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transaction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransactionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TransactionResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_transaction_api_ledger_transactions__transaction_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transaction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_LedgerDeletedResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_transaction_api_ledger_transactions__transaction_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transaction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TransactionResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_categories_api_ledger_categories_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CategoriesResponse_"];
+                };
+            };
+        };
+    };
+    create_category_api_ledger_categories_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CategoryResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rename_category_api_ledger_categories__category_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CategoryResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_subscriptions_api_ledger_subscriptions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SubscriptionListResponse_"];
+                };
+            };
+        };
+    };
+    create_subscription_api_ledger_subscriptions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubscriptionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SubscriptionResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    subscription_defaults_api_ledger_subscriptions_defaults_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SubscriptionDefaultsResponse_"];
+                };
+            };
+        };
+    };
+    get_subscription_api_ledger_subscriptions__subscription_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subscription_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SubscriptionFormResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_subscription_api_ledger_subscriptions__subscription_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subscription_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubscriptionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SubscriptionResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_subscription_api_ledger_subscriptions__subscription_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subscription_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_LedgerDeletedResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_subscription_api_ledger_subscriptions__subscription_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subscription_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SubscriptionResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pause_subscription_api_ledger_subscriptions__subscription_id__pause_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subscription_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SubscriptionResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_subscription_api_ledger_subscriptions__subscription_id__resume_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subscription_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SubscriptionResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     today_summary_api_schedule_today_get: {
         parameters: {
             query?: never;
@@ -1048,6 +2409,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponse_EventDetail_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    month_calendar_api_schedule_calendar_get: {
+        parameters: {
+            query?: {
+                /** @description Defaults to the user's today */
+                date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CalendarResponse_"];
                 };
             };
             /** @description Validation Error */
