@@ -27,16 +27,14 @@ flowchart LR
 | 구조 | FastDDD ddd 템플릿 | MIT | 사용 중 | context별 domain/application/infrastructure/presentation ([결정 0001](decisions/0001-monorepo-and-stack.md)) |
 | 검사 | ruff, pytest, pytest-cov, import-linter, `tools.gate` | MIT, MIT, MIT, BSD-2, - | 사용 중 | 완료 판정은 gate 종료 코드 0 |
 | DB | SQLite (WAL 모드) | Public Domain | 채택 | 파일 하나, 레포 밖 `data/`에 둔다 |
-| DB 접근 | SQLAlchemy 2.0 (async) + aiosqlite | MIT | 제안 | repository 구현 `Sql{Aggregate}Repository`에서만 쓴다 |
-| 마이그레이션 | Alembic | MIT | 제안 | 테이블 변경은 마이그레이션 파일로만 한다 |
+| DB 접근 | SQLAlchemy 2.0 (async) + aiosqlite | MIT | 채택 | repository 구현 `Sql{Aggregate}Repository`에서만 쓴다 ([결정 0007](decisions/0007-db-access-async-sqlalchemy.md)) |
+| 마이그레이션 | Alembic | MIT | 채택 | 테이블 변경은 마이그레이션 파일로만 한다 ([결정 0007](decisions/0007-db-access-async-sqlalchemy.md)) |
 | 구글 로그인 | Authlib | BSD-3 | 제안 | OIDC, state, PKCE, ID 토큰 검증 ([결정 0006](decisions/0006-auth-google-oauth-session.md)) |
 | 시간대 | `zoneinfo` + tzdata | 표준 라이브러리, Apache-2.0 | 제안 | 기본 Asia/Seoul (NFR-05) |
 | 파일 가져오기 (R2) | `csv`, openpyxl | 표준 라이브러리, MIT | 제안 | 은행·카드사 엑셀·CSV |
 | 정기 결제 자동 기록 (R2) | lifespan의 주기 작업 (라이브러리 없음) | - | 제안 | 시작할 때 밀린 회차를 기록하고, 이후 주기적으로 확인 (FR-SUB-05) |
 | 외부 API (R4) | httpx | BSD-3 | 제안 | 토스증권 조회만, 주문 코드 없음 (FR-STK-04) |
 | 비밀 값 암호화 (R4) | cryptography (Fernet) | Apache-2.0/BSD-3 | 제안 | 토스증권 API 키 (NFR-03) |
-
-> 미정: SQLAlchemy를 async로 쓸지 sync로 쓸지. 템플릿 라우터가 `async def`라서 async를 제안한다. R1 identity 명세에서 확정한다.
 
 ## 프론트엔드
 
@@ -83,3 +81,4 @@ flowchart LR
 ## 변경 기록
 
 - 2027-01-02: 처음 작성
+- 2027-01-02: DB 접근을 async SQLAlchemy + Alembic으로 채택 (결정 0007)
