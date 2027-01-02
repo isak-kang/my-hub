@@ -1,0 +1,78 @@
+# 로컬 개발용: DB(PostgreSQL) + 백엔드(FastAPI) + 프론트엔드(Vite)를 한 번에 띄운다.
+#
+#   docker compose up -d        # 켜기 (처음엔 이미지 받느라 몇 분 걸린다)
+#   docker compose logs -f      # 로그 보기
+#   docker compose down         # 끄기 (DB 데이터는 볼륨에 남는다)
+#
+# 브라우저는 http://localhost:5173 하나만 쓴다. /api 요청은 Vite가 backend로 넘긴다.
+# 설정 값은 backend/.env를 쓴다. DB 주소만 아래에서 컨테이너용으로 바꾼다.
+# 코드를 고치면 백엔드(--reload)와 프론트엔드(Vite)가 알아서 다시 읽는다.
+#
+# 운영 배포용이 아니다. 포트는 이 PC(127.0.0.1)에만 연다.
+
+name: my-hub
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: myhub
+      # 로컬 개발 DB 전용. 바꾸려면 루트 .env(커밋 안 됨)에 MYHUB_DB_PASSWORD=... 를 둔다.
+      POSTGRES_PASSWORD: ${MYHUB_DB_PASSWORD:-myhub-local}
+      POSTGRES_DB: myhub
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U myhub -d myhub"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+asyncpg://myhub:${MYHUB_DB_PASSWORD:-myhub-local}@db:5432/myhub
+    # 시작할 때마다 테이블을 최신으로 맞추고(alembic), 코드가 바뀌면 다시 읽는다.
+    command: >
+      sh -c "uv run --no-dev --no-sync alembic upgrade head &&
+             uv run --no-dev --no-sync uvicorn main:app --host 0.0.0.0 --port 8000 --reload"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./backend:/app
+      # 이미지 안의 가상환경을 쓴다(PC의 backend/.venv로 덮어쓰지 않게).
+      - /app/.venv
+
+  frontend:
+    image: node:24-slim
+    restart: unless-stopped
+    depends_on:
+      - backend
+    working_dir: /app
+    environment:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+      # Vite가 /api를 넘길 곳. 컨테이너 안에서는 localhost가 아니라 backend다.
+      API_PROXY_TARGET: http://backend:8000
+    command: >
+      sh -c "corepack enable && pnpm install --frozen-lockfile &&
+             pnpm exec vite --host 0.0.0.0 --port 5173 --strictPort"
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./frontend:/app
+      # 패키지는 컨테이너 전용 볼륨에 둔다(PC의 frontend/node_modules와 섞이지 않게).
+      - frontend_node_modules:/app/node_modules
+
+volumes:
+  pgdata:
+  frontend_node_modules:

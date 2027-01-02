@@ -3,6 +3,21 @@
 gate와 시험은 실제 DB를 쓰지 않는다. 앱을 직접 띄워 보거나 SQL 구현을 확인할 때만 PostgreSQL이 필요하다.
 개발용 DB에는 가상 데이터만 넣는다.
 
+## 가장 쉬운 방법: docker compose
+
+레포 루트에서 DB, 백엔드, 프론트엔드를 한 번에 띄운다. 아래 2(`.env`)와 4(구글 OAuth)만 해 두면 된다.
+
+```bash
+docker compose up -d        # 켜기. 백엔드는 시작할 때 alembic upgrade head를 한다
+docker compose logs -f      # 로그
+docker compose down         # 끄기. DB 데이터는 볼륨(pgdata)에 남는다
+```
+
+- 브라우저는 http://localhost:5173 만 쓴다.
+- compose 안에서는 `DATABASE_URL`을 compose가 컨테이너용 주소로 바꿔 넣는다. `backend/.env`의 `DATABASE_URL`은 compose 밖에서 직접 실행할 때만 쓰인다.
+- DB 비밀번호는 기본 `myhub-local`(이 PC에서만 열림)이다. 바꾸려면 루트 `.env`에 `MYHUB_DB_PASSWORD=...`를 둔다.
+- 아래 1, 3, 5는 compose 없이 직접 실행할 때의 방법이다.
+
 ## 1. PostgreSQL 띄우기
 
 Docker가 있으면:
